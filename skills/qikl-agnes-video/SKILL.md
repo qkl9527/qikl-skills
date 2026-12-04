@@ -1,5 +1,5 @@
 ---
-name: agnes-video
+name: qikl-agnes-video
 description: Use when the user asks to generate a video, animate still images, control first or last frames, or create a video from image references with Agnes AI.
 metadata:
   author: sapiens-ai
@@ -16,11 +16,11 @@ Create tasks only with `agnes-video-2.5-flash` at `720P`. The $0 rate applies to
 
 ## Generate and poll
 
-Run commands from the installed skill directory.
+Agents such as Claude Code and Codex can load skills from user or project directories. Replace `{SKILLS}` with the parent of the directory that contains the target `SKILL.md`.
 
 ```bash
-tsx scripts/generate_video.ts "A cat walks through a rainy alley, slow tracking shot" --seconds 5
-tsx scripts/poll_video.ts "<video_id>"
+tsx "{SKILLS}/qikl-agnes-video/scripts/generate_video.ts" "A cat walks through a rainy alley, slow tracking shot" --seconds 5
+tsx "{SKILLS}/qikl-agnes-video/scripts/poll_video.ts" "<video_id>"
 ```
 
 The creation script prints JSON with `video_id` and `task_id`. Use `video_id` to poll. Return the completed `video_url` to the user. For an existing in-progress task with only a legacy task ID, the polling script accepts `--task-id`.
@@ -34,13 +34,13 @@ The creation script prints JSON with `video_id` and `task_id`. Use `video_id` to
 | `reference` | Use visual or audio material as inspiration | `--images` and/or `--audios` as comma-separated URLs |
 
 ```bash
-tsx scripts/generate_video.ts "Slowly pull back while the cat looks up" \
+tsx "{SKILLS}/qikl-agnes-video/scripts/generate_video.ts" "Slowly pull back while the cat looks up" \
   --first-frame "https://example.com/cat.png"
-tsx scripts/generate_video.ts "Follow the character in <Picture 1> as it enters the scene" \
+tsx "{SKILLS}/qikl-agnes-video/scripts/generate_video.ts" "Follow the character in <Picture 1> as it enters the scene" \
   --mode reference --images "https://example.com/cat.png,https://example.com/alley.png"
 ```
 
-For local files, upload them with `tsx scripts/upload_image.ts "<file1>" ["<file2>"]`. Use the returned URLs in the generation script. Keep media URLs publicly accessible until the task completes.
+For local files, upload them with `tsx "{SKILLS}/qikl-agnes-video/scripts/upload_image.ts" "<file1>" ["<file2>"]`. Use the returned URLs in the generation script. Keep media URLs publicly accessible until the task completes.
 
 Choose `--seconds` from 4 to 12 and `--aspect-ratio` from `21:9`, `16:9`, `4:3`, `1:1`, `3:4`, `9:16`. Defaults are 5 seconds and `16:9`. Reference mode accepts up to five images and three audio clips. For requests with larger sets or video references, explain the Flash limits and use only a supported input the user has authorized.
 

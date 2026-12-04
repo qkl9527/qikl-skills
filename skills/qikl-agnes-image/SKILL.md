@@ -1,5 +1,5 @@
 ---
-name: agnes-image
+name: qikl-agnes-image
 description: Generate images via the Agnes Image 2.5 Flash API. Use when the user asks to generate, create, or draw any image. Supports text-to-image and image-to-image (with image URLs and Data URI Base64). Trigger on any request to create, generate, produce, draw, render, or design visual content, images, pictures, photos, illustrations, artwork, concept art, product mockups, social media images, banners, posters, or any visual output. Always use the bundled scripts/image.tsx for reliable execution instead of raw curl.
 metadata:
   author: sapiens-ai
@@ -57,11 +57,11 @@ Generate images via Agnes Image Flash after verifying eligibility under [Pricing
 
 ## Quick Start
 
-Run the following commands from the installed skill directory.
+Agents such as Claude Code and Codex can load skills from user or project directories. Replace `{SKILLS}` with the parent of the directory that contains the target `SKILL.md`.
 
 ```bash
 # Generate an image
-tsx scripts/image.tsx --prompt "a cat sitting on a windowsill" --output cat.png
+tsx "{SKILLS}/qikl-agnes-image/scripts/image.tsx" --prompt "a cat sitting on a windowsill" --output cat.png
 
 # Verify environment before use
 test -n "$AGNES_API_KEY" && npx tsx --version
@@ -88,19 +88,19 @@ Prefer the bundled `scripts/image.tsx` for all image generation. It handles:
 Usage:
 
 ```bash
-tsx scripts/image.tsx --prompt "your prompt" [--model agnes-image-2.5-flash] [--size 1024x768] [--output output.png] [--timeout 120]
+tsx "{SKILLS}/qikl-agnes-image/scripts/image.tsx" --prompt "your prompt" [--model agnes-image-2.5-flash] [--size 1024x768] [--output output.png] [--timeout 120]
 ```
 
 For image-to-image:
 
 ```bash
-tsx scripts/image.tsx --prompt "transform to cyberpunk" --image "https://example.com/photo.jpg" [--size 1024x768] [--output output.png]
+tsx "{SKILLS}/qikl-agnes-image/scripts/image.tsx" --prompt "transform to cyberpunk" --image "https://example.com/photo.jpg" [--size 1024x768] [--output output.png]
 ```
 
 For multiple local images as reference:
 
 ```bash
-tsx scripts/image.tsx --prompt "redesign this" --local-image "/path/to/img1.png" --local-image "/path/to/img2.png" [--size 1024x768]
+tsx "{SKILLS}/qikl-agnes-image/scripts/image.tsx" --prompt "redesign this" --local-image "/path/to/img1.png" --local-image "/path/to/img2.png" [--size 1024x768]
 ```
 
 If `tsx` is not available, fall back to `npx tsx`. If neither works, use the raw curl commands described below.

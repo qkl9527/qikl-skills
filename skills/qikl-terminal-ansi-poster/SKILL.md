@@ -1,5 +1,5 @@
 ---
-name: terminal-ansi-poster
+name: qikl-terminal-ansi-poster
 description: 把结构化内容渲染成 853x1280 的复古终端风竖版信息图，含 macOS 窗口栏、ANSI 配色、等宽字体与 Unicode 树状层级，同时输出 PNG、HTML 和 ANSI 文本。适用于制作终端海报、把技术流程或长 prompt 做成代码块风格长图、生成终端风配图。触发词包括终端风海报、终端风信息图、ANSI 海报、代码块长图、terminal poster。
 agent_created: true
 ---
@@ -19,6 +19,8 @@ agent_created: true
 
 ## 工作流
 
+Claude Code、Codex 等 Agent 可从用户或项目的 Skills 目录加载。运行时，将 `{SKILLS}` 替换为目标 `SKILL.md` 所在目录的上一级。
+
 ### 1. 整理内容并写 spec
 
 复制 `assets/example-spec.json` 作为起点，改写这些字段：
@@ -27,7 +29,7 @@ agent_created: true
 | ------------------------------------------- | ---------------------------------------------------------- |
 | `window_title` / `copy_label`               | 标题栏文字与右上按钮文字                                   |
 | `shell` / `first_command`                   | 首行绿色提示符与命令                                       |
-| `header.art`                                | 多行字符画（可留空），由 ansi-asset-forge 生成             |
+| `header.art`                                | 多行字符画（可留空），由 qikl-ansi-asset-forge 生成             |
 | `header.big_title` / `subtitle` / `command` | 大字标题数组、副标题数组、头图下方的第二段命令             |
 | `sections[]`                                | `{no, title, lines[]}`，`lines[]` 为纯文本，渲染时自动着色 |
 | `footer`                                    | 底部 SETUP 一行命令                                        |
@@ -37,11 +39,11 @@ agent_created: true
 
 ### 2. 准备点阵素材（可选）
 
-需要头像或点阵大标题时，调用配套 skill `ansi-asset-forge`：
+需要头像或点阵大标题时，调用配套 skill `qikl-ansi-asset-forge`：
 
 ```bash
-python3 ~/.workbuddy/skills/ansi-asset-forge/scripts/forge.py portrait photo.png --cols 34 --mode braille
-python3 ~/.workbuddy/skills/ansi-asset-forge/scripts/forge.py bigtext "LAUREN TAN" --style half
+python3 "{SKILLS}/qikl-ansi-asset-forge/scripts/forge.py" portrait photo.png --cols 34 --mode braille
+python3 "{SKILLS}/qikl-ansi-asset-forge/scripts/forge.py" bigtext "LAUREN TAN" --style half
 ```
 
 把输出粘贴进 spec 的 `header.art`（或替换 `big_title`）。不需要字符画时留空即可，头图会自动只渲染大字标题。
@@ -49,7 +51,7 @@ python3 ~/.workbuddy/skills/ansi-asset-forge/scripts/forge.py bigtext "LAUREN TA
 ### 3. 渲染
 
 ```bash
-python3 ~/.workbuddy/skills/terminal-ansi-poster/scripts/render_poster.py \
+python3 "{SKILLS}/qikl-terminal-ansi-poster/scripts/render_poster.py" \
   spec.json --out ./poster-out --check
 ```
 
@@ -70,7 +72,7 @@ python3 ~/.workbuddy/skills/terminal-ansi-poster/scripts/render_poster.py \
 - `assets/poster-template.html`：HTML/CSS 路线模板，占位符由渲染器填充。
 - `references/visual-spec.md`：尺寸、配色、字体、树线、自动着色规则与常见坑。
 - `references/routes.md`：PIL / HTML+Playwright / 真 ANSI / AI 生图四条路线与环境检测。
-- 配套 `ansi-asset-forge`：点阵大字、图片转字符画、ANSI 主题色。
+- 配套 `qikl-ansi-asset-forge`：点阵大字、图片转字符画、ANSI 主题色。
 
 ## 关键约束
 

@@ -1,4 +1,4 @@
-# terminal-ansi-poster · 终端风海报
+# qikl-terminal-ansi-poster · 终端风海报
 
 把包含标题、章节和命令的 JSON 排成一张竖版信息图。一次渲染会生成 PNG、可在浏览器打开的 HTML，以及支持真彩色终端的 ANSI 文本。
 
@@ -8,7 +8,7 @@
 
 [![pstack 七步工程流程，黑底终端中以绿色章节名和树线排版](examples/pstack.png)](examples/pstack.png)
 
-在当前 skill 目录运行，需要 Python 3 和 Pillow。
+在当前 Skill 目录运行，需安装 Python 3 和 Pillow。
 
 ```bash
 python3 scripts/render_poster.py assets/example-spec.json --out ./poster-out --check

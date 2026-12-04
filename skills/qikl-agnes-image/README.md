@@ -1,4 +1,4 @@
-# Agnes Image 2.5 Flash
+# qikl-agnes-image · Agnes Image 2.5 Flash
 
 Generate images via the Agnes Image 2.5 Flash API with a CLI script.
 
@@ -6,7 +6,7 @@ Generate images via the Agnes Image 2.5 Flash API with a CLI script.
 
 ![Orange origami boat and brass compass on a nautical chart](examples/paper-boat.webp)
 
-Run from this skill directory after setup. The API returned a 1152 × 864 PNG for the 1024 × 768 request. This preview is a WebP copy at the returned dimensions.
+After setup, run the examples from this skill directory. The API returned a 1152 × 864 PNG for the 1024 × 768 request. This preview is a WebP copy at the returned dimensions.
 
 ```bash
 tsx scripts/image.tsx --size 1024x768 --output paper-boat.png \
@@ -41,8 +41,6 @@ export AGNES_API_KEY="sk-xxxxxxxxxxxxxxxxxxxxxxxx"
 ```
 
 ## Usage
-
-Run the following commands from the installed skill directory.
 
 ### Basic (text-to-image)
 

@@ -1,4 +1,4 @@
-# Agnes Image 2.5 Flash
+# qikl-agnes-image · Agnes Image 2.5 Flash
 
 通过 Agnes Image 2.5 Flash API 使用命令行脚本生成图像。
 
@@ -6,7 +6,7 @@
 
 ![海图上的橙色折纸船与黄铜指南针，低角度晨光投下长影](examples/paper-boat.webp)
 
-配置好环境后，在当前 skill 目录运行。本次请求 1024 × 768，服务返回的 PNG 为 1152 × 864。上图转存为同尺寸 WebP。
+配置好环境后，在当前 Skill 目录运行示例。本次请求 1024 × 768，服务返回的 PNG 为 1152 × 864。上图转存为同尺寸 WebP。
 
 ```bash
 tsx scripts/image.tsx --size 1024x768 --output paper-boat.png \
@@ -41,8 +41,6 @@ export AGNES_API_KEY="sk-xxxxxxxxxxxxxxxxxxxxxxxx"
 ```
 
 ## 使用方法
-
-在当前 skill 目录运行以下命令。
 
 ### 基础用法（文生图）
 

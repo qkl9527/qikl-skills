@@ -1,8 +1,10 @@
-# Agnes Video 2.5 Flash
+# qikl-agnes-video · Agnes Video 2.5 Flash
 
 Generate 720P clips with the asynchronous Agnes AI API. Use a text prompt, control first or last frames, or provide visual references.
 
 ## Sample run · Drifting paper boat
+
+Run the commands in this README from the skill directory.
 
 The 5-second, 16:9, 720P request repeatedly returned HTTP 503 (`video_queue_full`) before a video ID was assigned. The image shows the CLI response. When capacity returns, run the command below, then poll the returned ID.
 
@@ -26,8 +28,6 @@ export AGNES_API_KEY="sk-xxxxxxxxxxxxxxxxxxxxxxxx"
 The script uses `agnes-video-2.5-flash` at `720P`. Eligible `default` accounts get the $0 rate during the promotion. Agent Plan calls consume Credits. Check account eligibility and [official pricing](https://agnes-ai.com/zh-Hans/docs/pricing) before generating.
 
 ## Create and poll
-
-Run the commands from the skill directory.
 
 ```bash
 tsx scripts/generate_video.ts "A cat walks through a rainy alley, slow tracking shot" --seconds 5

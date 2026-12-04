@@ -2,173 +2,85 @@
 
 # qikl Skills Library
 
-Visual creation skills for Codex, Claude Code, and Cursor. Turn a theme into an engraving prompt or a checklist into a terminal poster.
+AI agent skills for productivity, shared by qikl for Claude Code, Codex, OpenCode, WorkBuddy, and other agents.
 
-[Engraving prompts](#qikl-dankoe-illustration--ultra-dense-linocut-prompt-generator) · [Terminal posters](#terminal-ansi-poster--terminal-style-posters) · [Dot-matrix art](#ansi-asset-forge--terminal-art-assets) · [Video](#agnes-video--agnes-video-25-flash) · [Images](#agnes-image--agnes-image-25-flash) · [Install](#ready-to-use)
-
-![Engraving prompt sample showing a lighthouse and curling waves in dense black-and-white linework](skills/qikl-dankoe-illustration/examples/lighthouse.webp)![Dot-matrix art sample showing SIGNAL in half-block and full-block lettering with amber palette swatches](skills/ansi-asset-forge/examples/signal.png)
+![qikl Skills cover combining a lighthouse engraving, terminal poster, amber pixel lettering, and orange paper boat in a diagonal collage.](assets/readme-cover.webp)
 
 ## Skills Catalog
 
-### qikl-dankoe-illustration · Ultra-Dense Linocut Prompt Generator
+| Skill                                                                                         | What it does                                                                            |
+| --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| [`qikl-dankoe-illustration`](#qikl-dankoe-illustration--ultra-dense-linocut-prompt-generator) | Write English and Chinese Midjourney prompts for fine-line engravings.                  |
+| [`qikl-terminal-ansi-poster`](#qikl-terminal-ansi-poster--terminal-style-posters)                       | Lay out workflows, commands, and checklists as PNG, HTML, and ANSI posters.             |
+| [`qikl-ansi-asset-forge`](#qikl-ansi-asset-forge--terminal-art-assets)                                  | Make dot-matrix titles, Braille or ASCII art, and terminal palettes.                    |
+| [`qikl-agnes-video`](#qikl-agnes-video--agnes-video-25-flash)                                           | Generate short videos from text, keyframes, or references. The sample hit a full queue. |
+| [`qikl-agnes-image`](#qikl-agnes-image--agnes-image-25-flash)                                           | Generate illustrations, concept art, and product imagery from text or image references. |
 
-Create English and Chinese Midjourney prompts for fine-line woodcut engravings. The skill helps you choose the subject, scene, mood, lettering, and aspect ratio, then describes the image in dense black ink lines.
+[Install](#how-to-install) · [See the samples](#sample-results)
 
-Agnes Image 2.5 Flash rendered the 3:2 lighthouse illustration at the top of this page from the English Midjourney prompt. [See both prompts and the rendered illustration](skills/qikl-dankoe-illustration/README.md)
+## How to Install
 
----
+### Install with an Agent
 
-### terminal-ansi-poster · Terminal-Style Posters
+Send one of these prompts to your agent.
 
-Render a structured JSON file as a vertical poster in PNG, HTML, and true-color ANSI text. The bundled seven-step pstack example produced an 853 × 1280 poster. The layout check reported 71 rows and a longest line of 455 px within 805 px of available width.
+```text
+# Install all skills
+Install all skills from https://github.com/qkl9527/qikl-skills.
 
-![Seven-step pstack engineering workflow presented as a terminal poster](skills/terminal-ansi-poster/examples/pstack.png)
-
-```bash
-python3 skills/terminal-ansi-poster/scripts/render_poster.py \
-  skills/terminal-ansi-poster/assets/example-spec.json --out ./poster-out --check
+# Install a specific skill
+Install the qikl-dankoe-illustration skill from https://github.com/qkl9527/qikl-skills.
 ```
 
-[Example JSON](skills/terminal-ansi-poster/assets/example-spec.json) · [Full walkthrough (中文)](skills/terminal-ansi-poster/README.md)
+### Manual Installation
 
----
-
-### ansi-asset-forge · Terminal Art Assets
-
-Generate 5 × 7 dot-matrix lettering, turn images into Braille or ASCII art, and export terminal palettes as JSON, CSS variables, or ANSI color sequences.
-
-The preview at the top of this page shows `SIGNAL` in four rows of half-block characters and seven rows of full-block characters, with swatches from the `amber` palette. The same run also converted the paper boat preview into a 56-column Braille drawing. [Copy the Braille drawing](skills/ansi-asset-forge/examples/paper-boat.braille.txt)
+Run the command for the skill you want in your terminal.
 
 ```bash
-python3 skills/ansi-asset-forge/scripts/forge.py bigtext SIGNAL --style half
-python3 skills/ansi-asset-forge/scripts/forge.py bigtext SIGNAL --style full
-python3 skills/ansi-asset-forge/scripts/forge.py palette --preset amber --format css
-```
-
-[More examples and source assets (中文)](skills/ansi-asset-forge/README.md)
-
----
-
-### agnes-video · Agnes Video 2.5 Flash
-
-**Wrapper Skill** · Generates videos asynchronously via the Agnes Video API — task creation and polling are separate steps.
-
-| Mode          | Description                                                |
-| ------------- | ---------------------------------------------------------- |
-| Text-to-video | Generate short clips from text prompts                     |
-| Keyframes     | Animate a still image or control the first and last frames |
-| References    | Guide generation with image or audio references            |
-
-```bash
-# 1. Create task
-tsx skills/agnes-video/scripts/generate_video.ts \
-  "a cinematic shot of a cat walking in the rain"
-
-# 2. Poll for result
-tsx skills/agnes-video/scripts/poll_video.ts "<video_id>"
-```
-
-**Sample run · Drifting paper boat**
-
-The 5-second, 16:9, 720P request repeatedly returned HTTP 503 (`video_queue_full`) before the service assigned a `video_id`. The image shows the CLI response. Once the queue has capacity, rerun the creation command and poll the returned ID.
-
-![The video creation CLI reports HTTP 503 video_queue_full](skills/agnes-video/examples/queue-full.png)
-
-[Full prompt and reproduction command](skills/agnes-video/README.md) · [中文](skills/agnes-video/README_CN.md)
-
----
-
-### agnes-image · Agnes Image 2.5 Flash
-
-**Wrapper Skill** · Generates images via the Agnes Image API, with bundled `scripts/image.tsx` for reliable execution.
-
-- **Text-to-image**: Short prompts are auto-expanded before generation
-- **Image-to-image**: Supports URLs, local files, and Data URI Base64
-- **Flexible output**: Save with `--output`, or print URL / Base64 to stdout
-
-```bash
-tsx skills/agnes-image/scripts/image.tsx \
-  --prompt "a cat sitting on a windowsill" \
-  --output cat.png
-```
-
-**Sample output · Paper boat on a nautical chart**
-
-The prompt called for an orange origami boat, a brass compass, and low morning light. The request used 1024 × 768, and the API returned a 1152 × 864 PNG. The WebP preview preserves the returned dimensions.
-
-![An orange paper boat and brass compass on a nautical chart in morning light](skills/agnes-image/examples/paper-boat.webp)
-
-[Full prompt and reproduction command](skills/agnes-image/README.md) · [中文](skills/agnes-image/README_CN.md)
-
----
-
-## Ready to Use
-
-Install the skills you need individually. Rendering terminal posters and converting images to character art require Python 3 and Pillow.
-
-```bash
-# Install on demand (--skill selects a Skill under skills/)
 npx skills add qkl9527/qikl-skills --skill qikl-dankoe-illustration
-npx skills add qkl9527/qikl-skills --skill terminal-ansi-poster
-npx skills add qkl9527/qikl-skills --skill ansi-asset-forge
-npx skills add qkl9527/qikl-skills --skill agnes-video
-npx skills add qkl9527/qikl-skills --skill agnes-image
+npx skills add qkl9527/qikl-skills --skill qikl-terminal-ansi-poster
+npx skills add qkl9527/qikl-skills --skill qikl-ansi-asset-forge
+npx skills add qkl9527/qikl-skills --skill qikl-agnes-video
+npx skills add qkl9527/qikl-skills --skill qikl-agnes-image
 ```
 
-**agnes-video / agnes-image** require Node.js 18+, `tsx`, and an API key.
-
-```bash
-export AGNES_API_KEY="sk-xxxxxxxxxxxxxxxxxxxxxxxx"
-# Get a key: https://apihub.agnes-ai.com
-npm install -g tsx   # Required to run bundled scripts
-```
-
-After installing a skill, give your agent a task.
-
-```
-"Create an ultra-dense DanKoe-style engraving prompt about AI replacing human labor"
-"Lay out this release checklist as a vertical terminal-style poster"
-"Make a SIGNAL dot-matrix title in the amber color theme"
-"Turn this product shot into a 5-second promo video at 720P and 16:9"
-"Generate a cyberpunk cat illustration with Agnes and save it to cat.png"
-```
-
-You can also clone the repository and add the skill directories you need in your agent settings.
+You can also clone the repository over HTTPS and add the skill directories you need to your agent’s search path.
 
 ```bash
 git clone https://github.com/qkl9527/qikl-skills
 ```
 
----
+Poster rendering and image-to-character conversion require Python 3 and Pillow. Agnes image and video generation require Node.js 18+, `tsx`, and a valid `AGNES_API_KEY`. [Get an Agnes API key](https://apihub.agnes-ai.com) · [Check pricing and eligibility](https://agnes-ai.com/zh-Hans/docs/pricing)
 
-## Capabilities
+## Sample Results
 
-| Skill                        | Deliverables                                                   | Typical Use Cases                                          | Dependencies                               |
-| ---------------------------- | -------------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------ |
-| **qikl-dankoe-illustration** | Bilingual Midjourney prompts · Step-by-step guided interaction | Linocut / woodcut / Gustave Doré / DanKoe illustrations    | None                                       |
-| **terminal-ansi-poster**     | PNG, HTML, ANSI text                                           | Vertical posters for workflows and checklists              | Python 3, Pillow                           |
-| **ansi-asset-forge**         | Dot-matrix lettering, Braille and ASCII art, palettes          | Terminal title art and image-to-character conversion       | Python 3, plus Pillow for image conversion |
-| **agnes-video**              | MP4 · Async task + polling                                     | Text prompts, first and last frames, media references      | `AGNES_API_KEY` · `tsx`                    |
-| **agnes-image**              | PNG / URL · Text-to-image · Image-to-image                     | Illustrations, concept art, social images, product mockups | `AGNES_API_KEY` · `tsx`                    |
+### qikl-dankoe-illustration · Ultra-Dense Linocut Prompt Generator
 
----
+The lighthouse keeper before dawn started as a bilingual prompt. Agnes Image 2.5 Flash rendered this 3:2 image from the English version. [Read both prompts](skills/qikl-dankoe-illustration/README.md)
 
-## Project Philosophy
+![Lighthouse keeper and waves rendered in dense black-and-white engraving lines](skills/qikl-dankoe-illustration/examples/lighthouse.webp)
 
-| Principle                | Description                                                                             |
-| ------------------------ | --------------------------------------------------------------------------------------- |
-| **Practical first**      | Each Skill installs and runs out of the box — focused on triggers and agent interaction |
-| **Scenario-driven**      | Each Skill maps to a real use case, not a pile of demos                                 |
-| **Original + wrapped**   | Original workflow Skills coexist with third-party API wrapper Skills                    |
-| **Continuous iteration** | Improve SKILL.md and bundled scripts based on real usage feedback                       |
+### qikl-terminal-ansi-poster · Terminal-Style Posters
 
-**Skill layers:**
+The bundled seven-step pstack example produced an 853 × 1280 poster, plus HTML and ANSI text. [Example JSON](skills/qikl-terminal-ansi-poster/assets/example-spec.json) · [Rendering command and layout check (中文)](skills/qikl-terminal-ansi-poster/README.md)
 
-- **Workflow Skills** (`qikl-dankoe-illustration`): Define aesthetic rules + multi-step interaction protocols — the agent acts as a "prompt director"
-- **Local tools** (`terminal-ansi-poster` / `ansi-asset-forge`) render posters and produce character art locally.
-- **API tools** (`agnes-video` / `agnes-image`) generate videos and images through the Agnes API.
+![Seven-step pstack engineering workflow presented as a terminal poster](skills/qikl-terminal-ansi-poster/examples/pstack.png)
 
----
+### qikl-ansi-asset-forge · Terminal Art Assets
+
+The `SIGNAL` sample uses four rows of half-blocks or seven rows of full blocks, with colors from the `amber` palette. The paper boat was also converted into a 56-column Braille drawing. [Reproduction commands (中文)](skills/qikl-ansi-asset-forge/README.md) · [Copy the Braille drawing](skills/qikl-ansi-asset-forge/examples/paper-boat.braille.txt)
+
+![Two versions of SIGNAL in amber dot-matrix lettering](skills/qikl-ansi-asset-forge/examples/signal.png)
+
+### qikl-agnes-video · Agnes Video 2.5 Flash
+
+The sample requested a 5-second, 16:9, 720P clip of a drifting paper boat. The API repeatedly returned HTTP 503 (`video_queue_full`) before assigning a `video_id`, so the run produced no clip. [Full prompt and commands](skills/qikl-agnes-video/README.md) · [See the CLI response](skills/qikl-agnes-video/examples/queue-full.png)
+
+### qikl-agnes-image · Agnes Image 2.5 Flash
+
+The prompt called for an orange origami boat and brass compass in morning light. The 1024 × 768 request returned a 1152 × 864 image. [Full prompt and reproduction command](skills/qikl-agnes-image/README.md)
+
+![An orange paper boat and brass compass on a nautical chart in morning light](skills/qikl-agnes-image/examples/paper-boat.webp)
 
 ## Repo Structure
 
@@ -177,30 +89,32 @@ qikl-skills/
 ├── README.md                              # Chinese (default)
 ├── README_EN.md                           # English
 ├── .gitignore
+├── assets/
+│   └── readme-cover.webp                  # Repository cover
 └── skills/
     ├── qikl-dankoe-illustration/
     │   ├── SKILL.md
     │   └── README.md                      # Bilingual prompts and rendered example
-    ├── terminal-ansi-poster/
+    ├── qikl-terminal-ansi-poster/
     │   ├── SKILL.md
     │   ├── README.md                      # Poster preview and rendering command
     │   ├── assets/
     │   │   └── example-spec.json
     │   └── scripts/
     │       └── render_poster.py
-    ├── ansi-asset-forge/
+    ├── qikl-ansi-asset-forge/
     │   ├── SKILL.md
     │   ├── README.md                      # Dot-matrix lettering, character art, and palettes
     │   └── scripts/
     │       └── forge.py
-    ├── agnes-video/
+    ├── qikl-agnes-video/
     │   ├── SKILL.md
     │   ├── README.md · README_CN.md
     │   └── scripts/
     │       ├── generate_video.ts          # Create video task
     │       ├── poll_video.ts              # Poll task status
     │       └── upload_image.ts            # Upload local images
-    └── agnes-image/
+    └── qikl-agnes-image/
         ├── SKILL.md
         ├── README.md · README_CN.md
         └── scripts/
@@ -211,43 +125,11 @@ qikl-skills/
 
 ---
 
-## Development
-
-### Create a New Skill
-
-1. Create a directory under `skills/` and write `SKILL.md` (with `name` + `description` frontmatter)
-2. If CLI tools are needed, put them in `scripts/` and reference absolute paths in SKILL.md
-3. Optionally add `README.md` for humans; `SKILL.md` is for agents
-4. Update [Capabilities](#capabilities) and [Skills Catalog](#skills-catalog) in both README files
-
-### Minimum SKILL.md Structure
-
-```yaml
----
-name: your-skill-name
-description: One-line summary + trigger keywords (agents use this to decide activation)
----
-# Title
-
-## Core rules / workflow
-## Examples
-```
-
-### Local Debugging
-
-```bash
-# Clone and reference paths directly
-git clone git@github.com:qkl9527/qikl-skills.git
-# Add skills/ subdirectories to your agent's Skill search path in settings
-```
-
----
-
 ## Notes
 
-- **API Key**: `agnes-`\* Skills require a valid `AGNES_API_KEY` — never commit it to the repo
+- **API Key**: `qikl-agnes-*` Skills require a valid `AGNES_API_KEY` — never commit it to the repo
 - **Private docs**: Local `md/private/` holds system prompts and other private content (gitignored)
-- **Third-party Skills**: `agnes-image` / `agnes-video` are built on the [Agnes AI](https://apihub.agnes-ai.com) API; rights belong to the respective service provider
+- **Third-party Skills**: `qikl-agnes-image` / `qikl-agnes-video` are built on the [Agnes AI](https://apihub.agnes-ai.com) API; rights belong to the respective service provider
 
 ---
 
@@ -255,16 +137,16 @@ git clone git@github.com:qkl9527/qikl-skills.git
 
 | Date       | Change                                                                         |
 | ---------- | ------------------------------------------------------------------------------ |
-| 2026-06-10 | README restructure · Added README_EN.md · Documented agnes-image / agnes-video |
+| 2026-06-10 | README restructure · Added README_EN.md · Documented qikl-agnes-image / qikl-agnes-video |
 | 2026-01-23 | Initial project · Added `qikl-dankoe-illustration`                             |
-| —          | Added `agnes-image` · `agnes-video` Skills                                     |
+| —          | Added `qikl-agnes-image` · `qikl-agnes-video` Skills                                     |
 
 ---
 
 ## License
 
 - **qikl-dankoe-illustration**: Original content — free to reference and use
-- **agnes-image / agnes-video**: Subject to respective upstream and service terms
+- **qikl-agnes-image / qikl-agnes-video**: Subject to respective upstream and service terms
 
 ---
 

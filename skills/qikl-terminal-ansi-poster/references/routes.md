@@ -38,7 +38,7 @@ with sync_playwright() as p:
 
 - 优点：最「原教旨」，图中 `cat profile.ansi` 这类命令字面上成立。
 - 缺点：终端字体、行距、窗口宽度不可控；不是所有终端都支持 24-bit 色。
-- 可配合 `ansi-asset-forge` 的 `palette --format ansi` 取色值。
+- 可配合 `qikl-ansi-asset-forge` 的 `palette --format ansi` 取色值。
 
 ## 路线 D：AI 生图（仅作概念稿）
 

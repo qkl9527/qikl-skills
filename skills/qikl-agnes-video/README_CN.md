@@ -1,8 +1,10 @@
-# Agnes Video 2.5 Flash
+# qikl-agnes-video · Agnes Video 2.5 Flash
 
 通过 Agnes AI 的异步 API 生成 720P 视频，支持文生视频、首尾帧和多图参考。
 
 ## 实测 · 水面上的纸船
+
+在当前 Skill 目录运行本页命令。
 
 请求为 720P、16:9、5 秒。创建接口多次返回 HTTP 503（`video_queue_full`），未分配 `video_id`。下图记录 CLI 返回的信息。队列恢复后可用同一命令重试，拿到 ID 后再轮询。
 
@@ -26,8 +28,6 @@ export AGNES_API_KEY="sk-xxxxxxxxxxxxxxxxxxxxxxxx"
 脚本固定使用 `agnes-video-2.5-flash` 和 `720P`。默认用户（`default`）在限免期间享受 $0 体验价。Agent Plan 按套餐规则扣除 Credits。调用前请核对账户资格和[官方定价](https://agnes-ai.com/zh-Hans/docs/pricing)。
 
 ## 创建和轮询
-
-在当前 skill 目录运行。
 
 ```bash
 tsx scripts/generate_video.ts "一只猫走过雨后的街道，镜头缓慢跟拍" --seconds 5
