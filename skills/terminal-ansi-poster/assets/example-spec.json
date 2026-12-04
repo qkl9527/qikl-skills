@@ -1,0 +1,123 @@
+{
+  "window_title": "pstack-protocol.prompt",
+  "copy_label": "Copy prompt",
+  "shell": "poteto@pstack:~$",
+  "first_command": "cat profile.ansi",
+  "theme": "classic",
+  "width": 853,
+  "height": 1280,
+  "font_size": 14,
+  "header": {
+    "art": "         :::: :::: :::: ::::=:\n         =::: ::= ::@:: : :::=\n        =::  =:=::*:**==::: ::=\n   : : ::::::=**=@@@*****= : :=:\n     : = : ::===*=*=@***=* *= :::\n   ::  :::: :=****=*:*==@:::::: =\n    :: =:=: : =:::==:**= : :: := :\n      :  :==::::=**==:   =:: :::=\n   :: ::::: :::=:::::= ::= ::::::=\n     =: : :=*=:=::::=@= ::: ::::=\n     : :: : : ::::= == ::  :: :  :\n:=:====:====::::= ::=: ::::=::::::\n    :                   :\n : : : *==:=:===: =  *=:==*: ==*==",
+    "big_title": [
+      "LAUREN TAN",
+      "PSTACK",
+      "PROTOCOL"
+    ],
+    "subtitle": [
+      "Lauren Tan / @poteto",
+      "cursor/plugins · engineering skills"
+    ],
+    "command": "cat pstack-protocol.prompt"
+  },
+  "sections": [
+    {
+      "no": "01",
+      "title": "RECEIVE / OUTER LOOP",
+      "lines": [
+        "input [REPO] + [TASK] + [OBSERVABLE_SUCCESS]",
+        "pin revision · scope · permissions · stop condition",
+        "read authorized reports, project rules and dependencies",
+        "→ group symptoms that may share one cause",
+        "→ confirm the issue still exists on current main",
+        "→ assign one owner, bounded scope and required evidence"
+      ]
+    },
+    {
+      "no": "02",
+      "title": "ROUTE / ENGINEERING CONTEXT",
+      "lines": [
+        "/poteto-mode   select the appropriate task workflow",
+        "/how           trace current mechanics",
+        "/why           recover evidence for earlier decisions",
+        "/teach         connect mechanics with rationale",
+        "/recall        restore relevant prior context",
+        "design:",
+        "/architect     define caller usage, types and boundaries",
+        "/arena         compare alternatives for ONE task",
+        "/swarm         divide INDEPENDENT work",
+        "/interrogate   challenge the candidate with evidence",
+        "coordinate shared-file edits before parallel execution"
+      ]
+    },
+    {
+      "no": "03",
+      "title": "CONNECT / VERIFICATION DRIVER",
+      "lines": [
+        "/create-verification-skill",
+        "1. LAUNCH    exact startup command + readiness signal",
+        "2. DOCTOR    usable instance, dependencies and access",
+        "3. DRIVE     real UI, CLI or API interaction",
+        "4. EVIDENCE  outputs, logs, traces and artifact paths",
+        "5. CLEANUP   only resources created by this run",
+        "feature route = entry → actions → observable result",
+        "trial: execute the instructions on one real feature",
+        "refresh: /maintain-verification-skill"
+      ]
+    },
+    {
+      "no": "04",
+      "title": "RUN / INNER LOOP",
+      "lines": [
+        "reproduce → inspect → cohesive change → replay",
+        "match change:",
+        "UI          => complete the changed user journey",
+        "CLI         => run the actual command",
+        "storage     => read back the written value",
+        "parser      => replay a saved input",
+        "performance => compare equivalent before/after profiles",
+        "/benchmark-checklist: inspect cache, build and measured region",
+        "check behavior, performance and code quality separately",
+        "PASS        → prepare review packet",
+        "FAIL        → correct cause → rerun affected checks",
+        "BLOCKED     → report prerequisite + next action"
+      ]
+    },
+    {
+      "no": "05",
+      "title": "ENCODE / REUSABLE INFRASTRUCTURE",
+      "lines": [
+        "/reflect → extract recurring lessons",
+        "/correct → enforce the strongest useful constraint",
+        "architecture → types / lint / CI → tests → written rules",
+        "persist stable mechanics in scripts, CLIs or codemods",
+        "queue related findings; inspect shared causes before patching",
+        "/automate-me → derive a personal mode from working history"
+      ]
+    },
+    {
+      "no": "06",
+      "title": "EXPAND / AUTONOMY GATE",
+      "lines": [
+        "local proof → repeatable runs → isolated parallel work",
+        "require explicit permissions, rollback and a decision log",
+        "stop with a concrete explanation when genuinely blocked",
+        "follow repository review and merge requirements"
+      ]
+    },
+    {
+      "no": "07",
+      "title": "RETURN / EVIDENCE PACKET",
+      "lines": [
+        "revision   [TESTED_COMMIT]      artifact [DIFF_OR_PR]",
+        "evidence   [COMMANDS, RESULTS, ARTIFACT_PATHS]",
+        "checks     PASS | FAIL | NOT_RUN",
+        "open       [BLOCKERS, UNCERTAINTY, NEXT_ACTION]"
+      ]
+    }
+  ],
+  "footer": {
+    "label": "SETUP",
+    "command": "/add-plugin pstack → /setup-pstack → /poteto-mode"
+  }
+}

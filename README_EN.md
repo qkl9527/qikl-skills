@@ -6,17 +6,19 @@
 
 <br>
 
-**An Agent Skills collection for everyday workflows — covering visual prompts, image generation, and video generation.**
+**An Agent Skills collection for everyday workflows — covering visual prompts, terminal posters, dot-matrix assets, video generation, and image generation.**
 
 <br>
 
-Talk directly in Cursor or Claude Code and Skills activate automatically: craft ultra-dense linocut Midjourney prompts, call the Agnes API for images, or generate short videos asynchronously. No panels, no plugins — conversation is the workflow.
+Talk directly in Cursor or Claude Code and Skills activate automatically: write ultra-dense engraving prompts for Midjourney, render terminal-style posters, make character art, or generate videos and images through the Agnes API.
 
 ```
 # Install individual Skills (recommended)
 npx skills add qkl9527/qikl-skills --skill qikl-dankoe-illustration
-npx skills add qkl9527/qikl-skills --skill agnes-image
+npx skills add qkl9527/qikl-skills --skill terminal-ansi-poster
+npx skills add qkl9527/qikl-skills --skill ansi-asset-forge
 npx skills add qkl9527/qikl-skills --skill agnes-video
+npx skills add qkl9527/qikl-skills --skill agnes-image
 
 # Or clone the full repo
 git clone git@github.com:qkl9527/qikl-skills.git
@@ -35,11 +37,13 @@ Works across agents — Cursor, Claude Code, Codex, and any runtime that support
 ```bash
 # Install on demand (--skill selects a Skill under skills/)
 npx skills add qkl9527/qikl-skills --skill qikl-dankoe-illustration
-npx skills add qkl9527/qikl-skills --skill agnes-image
+npx skills add qkl9527/qikl-skills --skill terminal-ansi-poster
+npx skills add qkl9527/qikl-skills --skill ansi-asset-forge
 npx skills add qkl9527/qikl-skills --skill agnes-video
+npx skills add qkl9527/qikl-skills --skill agnes-image
 ```
 
-**agnes-image / agnes-video** require an API key first:
+**agnes-video / agnes-image** require Node.js 18+, `tsx`, and an API key.
 
 ```bash
 export AGNES_API_KEY="sk-xxxxxxxxxxxxxxxxxxxxxxxx"
@@ -50,9 +54,11 @@ npm install -g tsx   # Required to run bundled scripts
 Then talk to your agent:
 
 ```
-"Create a ultra-dense linocut DanKoe illustration about AI replacing human labor"
+"Create an ultra-dense DanKoe-style engraving prompt about AI replacing human labor"
+"Lay out this release checklist as a vertical terminal-style poster"
+"Make a SIGNAL dot-matrix title in the amber color theme"
+"Turn this product shot into a 5-second promo video at 720P and 16:9"
 "Generate a cyberpunk cat illustration with Agnes and save it to cat.png"
-"Turn this product shot into a 5-second promo video, 1152×768, 24fps"
 ```
 
 No buttons, no panels — Skills start working as soon as they read your intent.
@@ -64,8 +70,10 @@ No buttons, no panels — Skills start working as soon as they read your intent.
 | Skill | Deliverables | Typical Use Cases | Dependencies |
 |-------|--------------|-------------------|--------------|
 | **qikl-dankoe-illustration** | Bilingual Midjourney prompts · Step-by-step guided interaction | Linocut / woodcut / Gustave Doré / DanKoe illustrations | None |
+| **terminal-ansi-poster** | PNG, HTML, ANSI text | Vertical posters for workflows and checklists | Python 3, Pillow |
+| **ansi-asset-forge** | Dot-matrix lettering, Braille and ASCII art, palettes | Terminal title art and image-to-character conversion | Python 3, plus Pillow for image conversion |
+| **agnes-video** | MP4 · Async task + polling | Text prompts, first and last frames, media references | `AGNES_API_KEY` · `tsx` |
 | **agnes-image** | PNG / URL · Text-to-image · Image-to-image | Illustrations, concept art, social images, product mockups | `AGNES_API_KEY` · `tsx` |
-| **agnes-video** | MP4 · Async task + polling | Text-to-video, image-to-video, multi-image keyframes | `AGNES_API_KEY` · `tsx` |
 
 ---
 
@@ -85,6 +93,12 @@ No buttons, no panels — Skills start working as soon as they read your intent.
 
 **Trigger keywords:** `ultra-dense linocut` · `Gustave Doré style` · `woodcut engraving` · `DanKoe illustration` · `illustration`
 
+**Sample run · The lighthouse keeper before dawn**
+
+The brief specified a lighthouse keeper, a curling wave, no lettering, and a 3:2 landscape composition. The Skill produced both English and Chinese Midjourney prompts. Agnes Image 2.5 Flash rendered the illustration below from the English prompt. [Read both versions of the prompt](skills/qikl-dankoe-illustration/README.md)
+
+![A lighthouse keeper above a curling wave in fine black-and-white engraving lines](skills/qikl-dankoe-illustration/examples/lighthouse.webp)
+
 <details>
 <summary>Example prompts</summary>
 
@@ -97,7 +111,69 @@ No buttons, no panels — Skills start working as soon as they read your intent.
 
 ---
 
-### agnes-image · Agnes Image 2.1 Flash
+### terminal-ansi-poster · Terminal-Style Posters
+
+Render a structured JSON file as a vertical poster in PNG, HTML, and true-color ANSI text. The bundled seven-step pstack example produced an 853 × 1280 poster. The layout check reported 71 rows and a longest line of 455 px within 805 px of available width.
+
+<a href="skills/terminal-ansi-poster/examples/pstack.png"><img src="skills/terminal-ansi-poster/examples/pstack.png" alt="Seven-step pstack engineering workflow presented as a terminal poster" width="430"></a>
+
+```bash
+python3 skills/terminal-ansi-poster/scripts/render_poster.py \
+  skills/terminal-ansi-poster/assets/example-spec.json --out ./poster-out --check
+```
+
+[Example JSON](skills/terminal-ansi-poster/assets/example-spec.json) · [Full walkthrough (中文)](skills/terminal-ansi-poster/README.md)
+
+---
+
+### ansi-asset-forge · Terminal Art Assets
+
+Generate 5 × 7 dot-matrix lettering, turn images into Braille or ASCII art, and export terminal palettes as JSON, CSS variables, or ANSI color sequences.
+
+The preview shows `SIGNAL` in four rows of half-block characters and seven rows of full-block characters, with swatches from the `amber` palette. The same run also converted the paper boat preview into a 56-column Braille drawing. [Copy the Braille drawing](skills/ansi-asset-forge/examples/paper-boat.braille.txt)
+
+![SIGNAL in half-block and full-block styles above seven amber palette swatches](skills/ansi-asset-forge/examples/signal.png)
+
+```bash
+python3 skills/ansi-asset-forge/scripts/forge.py bigtext SIGNAL --style half
+python3 skills/ansi-asset-forge/scripts/forge.py bigtext SIGNAL --style full
+python3 skills/ansi-asset-forge/scripts/forge.py palette --preset amber --format css
+```
+
+[More examples and source assets (中文)](skills/ansi-asset-forge/README.md)
+
+---
+
+### agnes-video · Agnes Video 2.5 Flash
+
+**Wrapper Skill** · Generates videos asynchronously via the Agnes Video API — task creation and polling are separate steps.
+
+| Mode | Description |
+|------|-------------|
+| Text-to-video | Generate short clips from text prompts |
+| Keyframes | Animate a still image or control the first and last frames |
+| References | Guide generation with image or audio references |
+
+```bash
+# 1. Create task
+tsx skills/agnes-video/scripts/generate_video.ts \
+  "a cinematic shot of a cat walking in the rain"
+
+# 2. Poll for result
+tsx skills/agnes-video/scripts/poll_video.ts "<video_id>"
+```
+
+**Sample run · Drifting paper boat**
+
+The 5-second, 16:9, 720P request repeatedly returned HTTP 503 (`video_queue_full`) before the service assigned a `video_id`. The image shows the CLI response. Once the queue has capacity, rerun the creation command and poll the returned ID.
+
+![The video creation CLI reports HTTP 503 video_queue_full](skills/agnes-video/examples/queue-full.png)
+
+[Full prompt and reproduction command](skills/agnes-video/README.md) · [中文](skills/agnes-video/README_CN.md)
+
+---
+
+### agnes-image · Agnes Image 2.5 Flash
 
 **Wrapper Skill** · Generates images via the Agnes Image API, with bundled `scripts/image.tsx` for reliable execution.
 
@@ -111,30 +187,13 @@ tsx skills/agnes-image/scripts/image.tsx \
   --output cat.png
 ```
 
-Full CLI reference: [`skills/agnes-image/README.md`](skills/agnes-image/README.md) · Chinese: [`README_CN.md`](skills/agnes-image/README_CN.md)
+**Sample output · Paper boat on a nautical chart**
 
----
+The prompt called for an orange origami boat, a brass compass, and low morning light. The request used 1024 × 768, and the API returned a 1152 × 864 PNG. The WebP preview preserves the returned dimensions.
 
-### agnes-video · Agnes Video V2.0
+![An orange paper boat and brass compass on a nautical chart in morning light](skills/agnes-image/examples/paper-boat.webp)
 
-**Wrapper Skill** · Generates videos asynchronously via the Agnes Video API — task creation and polling are separate steps.
-
-| Mode | Description |
-|------|-------------|
-| Text-to-video | Generate short clips from text prompts |
-| Image-to-video | Animate a single image |
-| Multi-image / keyframes | Smooth transitions between multiple images |
-
-```bash
-# 1. Create task
-tsx skills/agnes-video/scripts/generate_video.ts \
-  "a cinematic shot of a cat walking in the rain"
-
-# 2. Poll for result
-tsx skills/agnes-video/scripts/poll_video.ts "<task_id>"
-```
-
-Full CLI reference: [`skills/agnes-video/README.md`](skills/agnes-video/README.md) · Chinese: [`README_CN.md`](skills/agnes-video/README_CN.md)
+[Full prompt and reproduction command](skills/agnes-image/README.md) · [中文](skills/agnes-image/README_CN.md)
 
 ---
 
@@ -150,7 +209,8 @@ Full CLI reference: [`skills/agnes-video/README.md`](skills/agnes-video/README.m
 **Skill layers:**
 
 - **Workflow Skills** (`qikl-dankoe-illustration`): Define aesthetic rules + multi-step interaction protocols — the agent acts as a "prompt director"
-- **Tool Skills** (`agnes-image` / `agnes-video`): Bundled scripts call APIs directly — the agent acts as an "executor" and runs without repeated confirmation
+- **Local tools** (`terminal-ansi-poster` / `ansi-asset-forge`) render posters and produce character art locally.
+- **API tools** (`agnes-video` / `agnes-image`) generate videos and images through the Agnes API.
 
 ---
 
@@ -163,19 +223,32 @@ qikl-skills/
 ├── .gitignore
 └── skills/
     ├── qikl-dankoe-illustration/
-    │   └── SKILL.md                       # Ultra-dense linocut prompts · original
-    ├── agnes-image/
+    │   ├── SKILL.md
+    │   └── README.md                      # Bilingual prompts and rendered example
+    ├── terminal-ansi-poster/
+    │   ├── SKILL.md
+    │   ├── README.md                      # Poster preview and rendering command
+    │   ├── assets/
+    │   │   └── example-spec.json
+    │   └── scripts/
+    │       └── render_poster.py
+    ├── ansi-asset-forge/
+    │   ├── SKILL.md
+    │   ├── README.md                      # Dot-matrix lettering, character art, and palettes
+    │   └── scripts/
+    │       └── forge.py
+    ├── agnes-video/
     │   ├── SKILL.md
     │   ├── README.md · README_CN.md
     │   └── scripts/
-    │       └── image.tsx                  # Text-to-image / image-to-image CLI
-    └── agnes-video/
+    │       ├── generate_video.ts          # Create video task
+    │       ├── poll_video.ts              # Poll task status
+    │       └── upload_image.ts            # Upload local images
+    └── agnes-image/
         ├── SKILL.md
         ├── README.md · README_CN.md
         └── scripts/
-            ├── generate_video.ts          # Create video task
-            ├── poll_video.ts              # Poll task status
-            └── upload_image.ts            # Upload local images
+            └── image.tsx                  # Text-to-image / image-to-image CLI
 ```
 
 > Local directories such as `md/private/` and `output/` are listed in `.gitignore` and not tracked in the repo.

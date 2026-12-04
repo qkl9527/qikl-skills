@@ -1,99 +1,79 @@
-# Agnes Video
+# Agnes Video 2.5 Flash
 
-Generate videos via the Agnes Video V2.0 API with CLI scripts.
+Generate 720P clips with the asynchronous Agnes AI API. Use a text prompt, control first or last frames, or provide visual references.
 
-## Features
+## Sample run · Drifting paper boat
 
-- **Text-to-Video**: Generate videos from text prompts
-- **Image-to-Video**: Animate a single image
-- **Multi-Image / Keyframe**: Smooth transitions between multiple images
-- **Local image upload**: Upload local files to the API before generation
-- **Async polling**: Poll task status until completion or failure
+The 5-second, 16:9, 720P request repeatedly returned HTTP 503 (`video_queue_full`) before a video ID was assigned. The image shows the CLI response. When capacity returns, run the command below, then poll the returned ID.
+
+![CLI response reporting HTTP 503 video_queue_full](examples/queue-full.png)
+
+```bash
+tsx scripts/generate_video.ts \
+  "At dawn a single orange paper boat drifts across a still blue tidal pool near a lighthouse. A gentle ripple rocks the boat as the camera follows at water level, one continuous shot, no lettering." \
+  --seconds 5 --aspect-ratio 16:9
+tsx scripts/poll_video.ts "<video_id>"
+```
 
 ## Setup
 
-### 1. Get an API Key
-
-Sign up at https://apihub.agnes-ai.com and obtain an API key.
-
-### 2. Install Dependencies
-
-```bash
-npm install -g tsx
-```
-
-### 3. Set API Key
+Use Node.js 18+ and `tsx` (or `npx tsx`). Get a key from the [Agnes API Hub](https://apihub.agnes-ai.com) and set it in the environment.
 
 ```bash
 export AGNES_API_KEY="sk-xxxxxxxxxxxxxxxxxxxxxxxx"
 ```
 
-## Usage
+The script uses `agnes-video-2.5-flash` at `720P`. Eligible `default` accounts get the $0 rate during the promotion. Agent Plan calls consume Credits. Check account eligibility and [official pricing](https://agnes-ai.com/zh-Hans/docs/pricing) before generating.
 
-### Text-to-Video
+## Create and poll
 
-```bash
-tsx $(SKILL_DIR)/scripts/generate_video.ts "a cinematic shot of a cat walking in the rain" \
-  --width 1152 --height 768 --num-frames 121 --frame-rate 24
-
-# Poll for result
-tsx $(SKILL_DIR)/scripts/poll_video.ts "<task_id>"
-```
-
-### Image-to-Video (from URL)
+Run the commands from the skill directory.
 
 ```bash
-tsx $(SKILL_DIR)/scripts/generate_video.ts "animate the clouds moving" --image "https://example.com/photo.jpg"
-
-tsx $(SKILL_DIR)/scripts/poll_video.ts "<task_id>"
+tsx scripts/generate_video.ts "A cat walks through a rainy alley, slow tracking shot" --seconds 5
+tsx scripts/poll_video.ts "<video_id>"
 ```
 
-### Image-to-Video (from local file)
+Creation prints JSON with `video_id` and `task_id`. Poll with `video_id` to get the completed `video_url`. Polling defaults to a 3-second interval and 600 attempts. Use `--interval` and `--max-retries` to adjust. Query an existing legacy task with `--task-id`.
+
+## Image input
+
+Provide either frame or both frames.
 
 ```bash
-# Upload first
-URLS=$(tsx $(SKILL_DIR)/scripts/upload_image.ts "/path/to/image.png")
-URL=$(echo "$URLS" | python3 -c "import sys,json; print(json.load(sys.stdin)[0])")
-
-# Generate video
-tsx $(SKILL_DIR)/scripts/generate_video.ts "animate the scene" --image "$URL"
-
-tsx $(SKILL_DIR)/scripts/poll_video.ts "<task_id>"
+tsx scripts/generate_video.ts "Gradually transition from a close-up to a wide street shot" \
+  --first-frame "https://example.com/first.png" --last-frame "https://example.com/last.png"
 ```
 
-### Multi-Image / Keyframe
+For reference generation, pass comma-separated URLs through `--images` or `--audios`. Refer to each asset in the prompt with `<Picture 1>`, `<Audio 1>`, and so on.
 
 ```bash
-URLS=$(tsx $(SKILL_DIR)/scripts/upload_image.ts "/path/img1.png" "/path/img2.png" "/path/img3.png")
-# URLs are in $URLS as JSON array
-
-tsx $(SKILL_DIR)/scripts/generate_video.ts "smooth transition between scenes" \
-  --images "$URLS" --mode keyframes --num-frames 121 --frame-rate 24
-
-tsx $(SKILL_DIR)/scripts/poll_video.ts "<task_id>"
+tsx scripts/generate_video.ts "Animate <Picture 1> as the character enters the scene in <Picture 2>" \
+  --mode reference --images "https://example.com/a.png,https://example.com/b.png"
 ```
 
-## Scripts
+Upload local images with `tsx scripts/upload_image.ts "/path/to/first.png" "/path/to/last.png"`. Pass the resulting URLs to the generation script. Keep them publicly accessible until the task completes.
 
-| Script | Purpose |
-|--------|---------|
-| `scripts/generate_video.ts` | Create video generation task, return `task_id` |
-| `scripts/poll_video.ts` | Poll task status until completed or failed |
-| `scripts/upload_image.ts` | Upload local image file(s), return URL(s) |
+## CLI and JSON config
 
-## Default Settings
+| CLI | JSON field | Supported values |
+|---|---|---|
+| `--mode` | `mode` | `text`, `keyframe`, or `reference`. Can be inferred from inputs. |
+| `--seconds` | `seconds` | Integer from 4 to 12. Default 5. |
+| `--aspect-ratio` | `aspect_ratio` | `21:9`, `16:9`, `4:3`, `1:1`, `3:4`, `9:16`. Default `16:9`. |
+| `--first-frame`, `--last-frame` | `first_frame`, `last_frame` | First or last frame URL. |
+| `--images`, `--audios` | `images`, `audios` | Up to five images and three audio clips in reference mode. JSON also accepts arrays. |
+| `--seed` | `seed` | Optional integer. |
 
-| Parameter | Default | Valid Range |
-|-----------|---------|-------------|
-| `width` | 1152 | - |
-| `height` | 768 | - |
-| `num_frames` | 121 | <= 441, must satisfy 8n+1 (81, 121, 161, 201, 241, 281, 321, 361, 441) |
-| `frame_rate` | 24 | 1–60 |
+```json
+{
+  "prompt": "The camera pulls back as the cat looks up",
+  "first_frame": "https://example.com/first.png",
+  "seconds": 5,
+  "aspect_ratio": "16:9"
+}
+```
 
-## Recommended Configurations
+Run with `tsx scripts/generate_video.ts --config config.json`. The legacy `--image` flag can supply the first frame, and legacy `--mode keyframes` accepts up to two images. Legacy `--width` and `--height` map to the closest supported aspect ratio. Legacy `--num-frames` and `--frame-rate` convert to whole seconds within the 4–12 second range. Use `reference` for more than two images. Flash supports image and audio references.
 
-| Duration | num_frames | frame_rate |
-|----------|-----------|------------|
-| ~5s | 121 | 24 |
-| ~10s | 241 | 24 |
-| ~18s | 441 | 24 |
+[Flash API request and response schema](https://agnes-ai.com/zh-Hans/docs/agnes-video-25-flash)

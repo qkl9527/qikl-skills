@@ -1,6 +1,6 @@
 #!/usr/bin/env tsx
 /**
- * Agnes Image 2.1 Flash — CLI execution script
+ * Agnes Image Flash — CLI execution script
  *
  * Usage:
  *   tsx image.tsx --prompt "a cat" [--size 1024x1024] [--output out.png] [--timeout 120]
@@ -11,6 +11,10 @@
 import { stdin, stdout } from "node:process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+
+// 白名单只收录官方定价页为默认用户标为限免的图片模型。
+const DEFAULT_MODEL = "agnes-image-2.5-flash";
+const FLASH_MODELS = new Set([DEFAULT_MODEL, "agnes-image-2.1-flash", "agnes-image-2.0-flash"]);
 
 // ---------------------------------------------------------------------------
 // Types
@@ -39,19 +43,18 @@ function parseArgs(argv: string[]): Record<string, string | string[]> {
   while (i < argv.length) {
     const arg = argv[i];
     if (arg.startsWith("--")) {
-      const key = arg.slice(2);
-      if (i + 1 < argv.length && !argv[i + 1].startsWith("--")) {
+      const [rawKey, inlineValue] = arg.slice(2).split(/=(.*)/s, 2);
+      const key = rawKey === "local_image" ? "local-image" : rawKey;
+      let value = inlineValue ?? "true";
+      if (inlineValue === undefined && i + 1 < argv.length && !argv[i + 1].startsWith("--")) {
         i++;
-        args[key] = argv[i];
+        value = argv[i];
+      }
+      if (key === "local-image" || key === "model") {
+        const values = args[key] as string[] | undefined;
+        args[key] = [...(values ?? []), value];
       } else {
-        // boolean flag or collect multiple --same-key
-        const existing = args[key];
-        if (Array.isArray(existing)) {
-          existing.push("true");
-          args[key] = existing;
-        } else {
-          args[key] = "true";
-        }
+        args[key] = value;
       }
     }
     i++;
@@ -223,6 +226,11 @@ async function callApi(
 
 async function main() {
   const rawArgs = parseArgs(process.argv.slice(2));
+  // 在上传参考图片或提交请求前校验显式指定的每个模型。
+  const models = (rawArgs.model as string[] | undefined) ?? [DEFAULT_MODEL];
+  if (models.length !== 1 || !FLASH_MODELS.has(models[0])) {
+    throw new Error(`Specify one supported image model: ${[...FLASH_MODELS].join(", ")}`);
+  }
 
   // --prompt is required
   const promptInput = rawArgs.prompt;
@@ -247,7 +255,7 @@ async function main() {
   const imageUrl = Array.isArray(rawArgs.image) ? rawArgs.image[0] : rawArgs.image;
 
   // --local-image (can be specified multiple times)
-  const localImages = Array.isArray(rawArgs.local_image) ? rawArgs.local_image : rawArgs.local_image ? [rawArgs.local_image] : [];
+  const localImages = (rawArgs["local-image"] as string[] | undefined) ?? [];
 
   // Get API key
   const apiKey = process.env.AGNES_API_KEY;
@@ -299,7 +307,7 @@ async function main() {
   const isImg2Img = imageUrls.length > 0;
 
   let body: Record<string, unknown> = {
-    model: "agnes-image-2.1-flash",
+    model: models[0],
     prompt: finalPrompt,
     size,
   };

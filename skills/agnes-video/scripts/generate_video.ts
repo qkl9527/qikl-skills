@@ -1,313 +1,216 @@
 #!/usr/bin/env tsx
-import * as fs from "fs";
-import * as path from "path";
+import { readFileSync } from "node:fs";
 
 const API_BASE = "https://apihub.agnes-ai.com/v1/videos";
-const API_KEY = process.env.AGNES_API_KEY;
+const FLASH_MODEL = "agnes-video-2.5-flash";
+const ASPECT_RATIOS = ["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"];
 
-if (!API_KEY) {
-  console.error("Error: AGNES_API_KEY environment variable is not set");
-  process.exit(1);
-}
+type VideoMedia =
+  | { mode: "text" }
+  | { mode: "keyframe"; first_frame?: string; last_frame?: string }
+  | { mode: "reference"; images?: string[]; audios?: string[] };
 
-interface VideoRequest {
-  model: string;
-  prompt: string;
-  image?: string;
-  mode?: string;
-  height?: number;
-  width?: number;
-  num_frames?: number;
-  frame_rate?: number;
-  negative_prompt?: string;
-  seed?: number;
-  extra_body?: { image?: string[]; mode?: string };
-}
-
-function validateNumFrames(n: number): void {
-  if (n > 441) {
-    throw new Error(`num_frames must be <= 441, got ${n}`);
+function mediaList(value: unknown, name: string): string[] {
+  if (value === undefined) return [];
+  const values = typeof value === "string" ? value.split(",") : value;
+  if (!Array.isArray(values) || values.some((item) => typeof item !== "string" || !item.trim())) {
+    throw new Error(`${name} must contain non-empty URL strings`);
   }
-  const nVal = (n - 1) / 8;
-  if (!Number.isInteger(nVal) || nVal <= 0) {
-    const valid = [81, 121, 161, 201, 241, 281, 321, 361, 441];
-    throw new Error(
-      `num_frames must satisfy 8n+1 (e.g. ${valid.join(", ")}), got ${n}`
-    );
-  }
+  return values.map((item) => item.trim());
 }
 
-function normalizeNumFrames(n: number): number {
-  // Round to nearest valid value
-  const valid = [81, 121, 161, 201, 241, 281, 321, 361, 441];
-  for (let i = valid.length - 1; i >= 0; i--) {
-    if (valid[i] <= n) return valid[i];
-  }
-  return 81;
-}
-
-// CLI argument parsing
-function parseArgs(argv: string[]): {
-  prompt: string;
-  image?: string;
-  mode?: string;
-  images?: string[];
-  localImages?: string[];
-  height: number;
-  width: number;
-  numFrames: number;
-  frameRate: number;
-  negativePrompt?: string;
-  seed?: number;
-} {
-  const args: Record<string, string | string[]> = {};
+function makeRequest(argv: string[]) {
+  const args: Record<string, string> = {};
   const positional: string[] = [];
 
-  for (let i = 0; i < argv.length; i++) {
-    const arg = argv[i];
-    if (arg.startsWith("--")) {
-      const key = arg.slice(2);
-      const next = argv[i + 1];
-      if (next && !next.startsWith("--")) {
-        args[key] = next;
-        i++;
-      } else {
-        args[key] = true;
-      }
-    } else if (arg.startsWith("-")) {
-      const key = arg.slice(1);
-      const next = argv[i + 1];
-      if (next && !next.startsWith("-")) {
-        args[key] = next;
-        i++;
-      } else {
-        args[key] = true;
-      }
-    } else {
+  for (let index = 0; index < argv.length; index++) {
+    const arg = argv[index];
+    if (!arg.startsWith("-")) {
       positional.push(arg);
+      continue;
+    }
+
+    const [name, inlineValue] = arg.replace(/^--?/, "").split(/=(.*)/s, 2);
+    const value = inlineValue ?? argv[index + 1];
+    if (value === undefined || (inlineValue === undefined && /^--?[a-z]/i.test(value))) {
+      throw new Error(`${arg} requires a value`);
+    }
+    args[name] = value;
+    if (inlineValue === undefined) index++;
+  }
+
+  const configFile = args.config ?? args.c;
+  const config: Record<string, unknown> = configFile
+    ? JSON.parse(readFileSync(configFile, "utf8"))
+    : {};
+
+  // 分别检查 CLI 和配置，避免字段优先级掩盖付费模型或不支持的分辨率。
+  for (const model of [args.model, config.model]) {
+    if (model !== undefined && model !== FLASH_MODEL) {
+      throw new Error(`Only ${FLASH_MODEL} is supported`);
+    }
+  }
+  for (const size of [args.size, config.size]) {
+    if (size !== undefined && size !== "720P") {
+      throw new Error("Agnes Video 2.5 Flash supports only 720P");
+    }
+  }
+  if (args.videos !== undefined || config.videos !== undefined) {
+    throw new Error("Agnes Video 2.5 Flash does not support reference videos");
+  }
+
+  const prompt = config.prompt ?? positional[0] ?? args.prompt;
+  if (typeof prompt !== "string" || !prompt.trim()) {
+    throw new Error("Usage: generate_video.ts <prompt> [options] or generate_video.ts --config <file.json>");
+  }
+
+  // 旧帧数和帧率只用于折算整秒。新版 API 仅接受 4–12 秒，不接收帧率。
+  const legacyFrames = config.num_frames ?? args["num-frames"] ?? args.frames ?? args.n;
+  const legacyFrameRate = config.frame_rate ?? args["frame-rate"] ?? args.fps ?? args.r;
+  let seconds = Number(config.seconds ?? args.seconds ?? 5);
+  if (config.seconds === undefined && args.seconds === undefined &&
+      (legacyFrames !== undefined || legacyFrameRate !== undefined)) {
+    seconds = Math.round(Number(legacyFrames ?? 121) / Number(legacyFrameRate ?? 24));
+  }
+  if (!Number.isInteger(seconds) || seconds < 4 || seconds > 12) {
+    throw new Error("seconds must be an integer from 4 to 12");
+  }
+
+  // 旧版像素尺寸只用于选取最接近的支持画幅，输出档位始终为 720P。
+  const width = config.width ?? args.width ?? args.w;
+  const height = config.height ?? args.height ?? args.h;
+  let aspectRatio = config.aspect_ratio ?? args["aspect-ratio"] ?? "16:9";
+  if (config.aspect_ratio === undefined && args["aspect-ratio"] === undefined &&
+      (width !== undefined || height !== undefined)) {
+    const pixelWidth = Number(width ?? 1152);
+    const pixelHeight = Number(height ?? 768);
+    if (!Number.isFinite(pixelWidth) || !Number.isFinite(pixelHeight) ||
+        pixelWidth <= 0 || pixelHeight <= 0) {
+      throw new Error("width and height must be positive numbers");
+    }
+    const ratio = pixelWidth / pixelHeight;
+    let closestDistance = Infinity;
+    for (const supported of ASPECT_RATIOS) {
+      const [aspectWidth, aspectHeight] = supported.split(":").map(Number);
+      const distance = Math.abs(Math.log(ratio / (aspectWidth / aspectHeight)));
+      if (distance < closestDistance) {
+        aspectRatio = supported;
+        closestDistance = distance;
+      }
+    }
+  }
+  if (typeof aspectRatio !== "string" || !ASPECT_RATIOS.includes(aspectRatio)) {
+    throw new Error(`aspect_ratio must be one of ${ASPECT_RATIOS.join(", ")}`);
+  }
+
+  const firstFrame = mediaList(config.first_frame ?? args["first-frame"], "first_frame");
+  const lastFrame = mediaList(config.last_frame ?? args["last-frame"], "last_frame");
+  if (firstFrame.length > 1 || lastFrame.length > 1) {
+    throw new Error("Provide at most one URL for each of first_frame and last_frame");
+  }
+
+  const singleImage = mediaList(config.image ?? args.image ?? args.i ?? args["image-url"], "image");
+  const images = mediaList(config.images ?? args.images ?? args["image-urls"], "images");
+  // 旧 --local-images 接收 upload_image.ts 输出里的 URL，文件上传仍由原脚本负责。
+  const localImages = mediaList(config.localImages ?? config.local_images ?? args["local-images"], "local_images");
+  const audios = mediaList(config.audios ?? args.audios, "audios");
+  const allImages = [...singleImage, ...images, ...localImages];
+  let mode = config.mode ?? args.mode;
+  if (mode === "keyframes") mode = "keyframe";
+  if (mode === undefined) {
+    const hasFrames = firstFrame.length || lastFrame.length;
+    const usesLegacyFrames = (singleImage.length === 1 && allImages.length === 1) ||
+      (localImages.length && allImages.length <= 2);
+    if (hasFrames || (!audios.length && usesLegacyFrames)) {
+      mode = "keyframe";
+    } else {
+      mode = allImages.length || audios.length ? "reference" : "text";
     }
   }
 
-  // Check for input file (JSON config)
-  const configFile = args["config"] || args["c"];
-  if (configFile) {
-    const configPath = path.resolve(configFile as string);
-    if (!fs.existsSync(configPath)) {
-      console.error(`Error: config file not found: ${configPath}`);
-      process.exit(1);
+  let media: VideoMedia;
+  switch (mode) {
+    case "text":
+      if (firstFrame.length || lastFrame.length || allImages.length || audios.length) {
+        throw new Error("text mode accepts no reference media");
+      }
+      media = { mode };
+      break;
+    case "keyframe": {
+      // 兼容旧的 keyframes URL 列表。Flash 只支持首尾帧，多图应走 reference。
+      if (audios.length || allImages.length > 2 ||
+          (allImages.length && (firstFrame.length || lastFrame.length))) {
+        throw new Error("keyframe mode accepts one or two frame URLs. Use reference mode for multiple images.");
+      }
+      const first = firstFrame[0] ?? allImages[0];
+      const last = lastFrame[0] ?? allImages[1];
+      if (!first && !last) throw new Error("keyframe mode requires a first or last frame URL");
+      media = { mode, first_frame: first, last_frame: last };
+      break;
     }
-    const config = JSON.parse(fs.readFileSync(configPath, "utf-8"));
-    return {
-      prompt: config.prompt || positional[0] || "",
-      image: config.image || args["image"] || undefined,
-      mode: config.mode || args["mode"] || undefined,
-      images: config.images || args["images"] || undefined,
-      localImages: config.localImages || args["localImages"] || undefined,
-      height:
-        config.height ||
-        Number(args["height"]) ||
-        Number(args["h"]) ||
-        768,
-      width:
-        config.width ||
-        Number(args["width"]) ||
-        Number(args["w"]) ||
-        1152,
-      numFrames:
-        config.num_frames ||
-        Number(args["num-frames"]) ||
-        Number(args["frames"]) ||
-        Number(args["n"]) ||
-        121,
-      frameRate:
-        config.frame_rate ||
-        Number(args["frame-rate"]) ||
-        Number(args["fps"]) ||
-        Number(args["r"]) ||
-        24,
-      negativePrompt:
-        config.negative_prompt ||
-        args["negative-prompt"] ||
-        args["np"] ||
-        undefined,
-      seed: config.seed
-        ? Number(config.seed)
-        : args["seed"]
-          ? Number(args["seed"])
-          : undefined,
-    };
+    case "reference":
+      if (firstFrame.length || lastFrame.length || (!allImages.length && !audios.length)) {
+        throw new Error("reference mode requires image or audio URLs");
+      }
+      if (allImages.length > 5 || audios.length > 3) {
+        throw new Error("reference mode supports up to 5 images and 3 audio clips");
+      }
+      media = {
+        mode,
+        images: allImages.length ? allImages : undefined,
+        audios: audios.length ? audios : undefined,
+      };
+      break;
+    default:
+      throw new Error("mode must be text, keyframe, or reference");
   }
 
-  const prompt = positional[0] || (args["prompt"] as string) || "";
-  if (!prompt) {
-    console.error("Error: prompt is required");
-    console.error(
-      "Usage: generate_video.ts <prompt> [options]  or  generate_video.ts --config <file.json>"
-    );
-    process.exit(1);
-  }
-
-  const images = args["images"] || args["image-urls"] || undefined;
-  const localImages =
-    args["local-images"] || args["local-images"] || undefined;
+  const negativePrompt = config.negative_prompt ?? args["negative-prompt"] ?? args.np;
+  const rawSeed = config.seed ?? args.seed;
+  const seed = rawSeed === undefined ? undefined : Number(rawSeed);
+  if (seed !== undefined && !Number.isInteger(seed)) throw new Error("seed must be an integer");
 
   return {
-    prompt,
-    image:
-      args["image"] || args["i"] || (args["image-url"] as string) || undefined,
-    mode: (args["mode"] as string) || undefined,
-    images:
-      typeof images === "string" ? images.split(",").map((s) => s.trim()) : images,
-    localImages:
-      typeof localImages === "string"
-        ? localImages.split(",").map((s) => s.trim())
-        : localImages,
-    height: Number(args["height"]) || Number(args["h"]) || 768,
-    width: Number(args["width"]) || Number(args["w"]) || 1152,
-    numFrames:
-      Number(args["num-frames"]) ||
-      Number(args["frames"]) ||
-      Number(args["n"]) ||
-      121,
-    frameRate:
-      Number(args["frame-rate"]) ||
-      Number(args["fps"]) ||
-      Number(args["r"]) ||
-      24,
-    negativePrompt:
-      args["negative-prompt"] || args["np"] || undefined,
-    seed: args["seed"] ? Number(args["seed"]) : undefined,
+    model: FLASH_MODEL,
+    prompt: negativePrompt ? `${prompt}\nAvoid: ${negativePrompt}` : prompt,
+    size: "720P",
+    seconds: String(seconds),
+    aspect_ratio: aspectRatio,
+    ...media,
+    seed,
   };
-}
-
-async function createTask(req: VideoRequest): Promise<{ task_id: string }> {
-  const normalized: VideoRequest = { ...req };
-
-  // Validate and normalize num_frames
-  if (normalized.num_frames && normalized.num_frames > 81) {
-    normalized.num_frames = normalizeNumFrames(normalized.num_frames);
-  }
-  if (normalized.num_frames) {
-    validateNumFrames(normalized.num_frames);
-  }
-
-  const body: Record<string, unknown> = {
-    model: normalized.model || "agnes-video-v2.0",
-    prompt: normalized.prompt,
-  };
-
-  if (normalized.image) {
-    body["image"] = normalized.image;
-  }
-
-  if (normalized.mode) {
-    body["mode"] = normalized.mode;
-  }
-
-  if (normalized.width) body["width"] = normalized.width;
-  if (normalized.height) body["height"] = normalized.height;
-  if (normalized.num_frames) body["num_frames"] = normalized.num_frames;
-  if (normalized.frame_rate) body["frame_rate"] = normalized.frame_rate;
-  if (normalized.negative_prompt) body["negative_prompt"] = normalized.negative_prompt;
-  if (normalized.seed !== undefined) body["seed"] = normalized.seed;
-
-  // extra_body for multi-image or keyframe mode
-  const extraBody: Record<string, unknown> = {};
-  if (normalized.extra_body?.image) {
-    extraBody["image"] = normalized.extra_body.image;
-  }
-  if (normalized.extra_body?.mode) {
-    extraBody["mode"] = normalized.extra_body.mode;
-  }
-  if (Object.keys(extraBody).length > 0) {
-    body["extra_body"] = extraBody;
-  }
-
-  console.log(body)
-
-  const res = await fetch(API_BASE, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${API_KEY}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(body),
-  });
-
-  if (!res.ok) {
-    const text = await res.text();
-    let errMsg: string;
-    try {
-      const json = JSON.parse(text);
-      errMsg = json.error?.message || text;
-    } catch {
-      errMsg = text;
-    }
-    throw new Error(`API error ${res.status}: ${errMsg}`);
-  }
-
-  const data = await res.json();
-  const taskId = data.task_id || data.id;
-  if (!taskId) {
-    throw new Error("No task_id in response: " + JSON.stringify(data));
-  }
-
-  return { task_id: taskId };
 }
 
 async function main() {
-  const argv = process.argv.slice(2);
-  const {
-    prompt,
-    image,
-    mode,
-    images,
-    localImages,
-    height,
-    width,
-    numFrames,
-    frameRate,
-    negativePrompt,
-    seed,
-  } = parseArgs(argv);
+  const apiKey = process.env.AGNES_API_KEY;
+  if (!apiKey) throw new Error("AGNES_API_KEY environment variable is not set");
 
-  const request: VideoRequest = {
-    model: "agnes-video-v2.0",
-    prompt,
-    image,
-    mode,
-    height,
-    width,
-    num_frames: numFrames,
-    frame_rate: frameRate,
-    negative_prompt: negativePrompt,
-    seed,
-  };
+  const body = makeRequest(process.argv.slice(2));
+  console.error("Creating video task...");
+  const res = await fetch(API_BASE, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
 
-  // Build extra_body.image from images or localImages
-  const allImages: string[] = [];
-  if (images && Array.isArray(images)) {
-    allImages.push(...images);
-  }
-  if (localImages && Array.isArray(localImages)) {
-    // These are uploaded URLs (should be pre-resolved by upload script)
-    allImages.push(...localImages);
-  }
-  if (allImages.length > 0) {
-    if (!request.extra_body) request.extra_body = {};
-    request.extra_body.image = allImages;
-
-    // If localImages were provided, infer keyframe mode
-    if (localImages && Array.isArray(localImages) && localImages.length > 0) {
-      if (!request.mode) request.mode = "keyframes";
-      if (!request.extra_body) request.extra_body = {};
-      request.extra_body.mode = "keyframes";
+  const text = await res.text();
+  if (!res.ok) {
+    let message = text;
+    try {
+      const error = JSON.parse(text);
+      message = error?.error?.message ?? error?.detail ?? text;
+    } catch {
+      // 网关也可能返回纯文本错误，保留 HTTP 状态和原始消息。
     }
+    throw new Error(`API error ${res.status}: ${message}`);
   }
 
-  console.log("Creating video task...");
-  const result = await createTask(request);
-  console.log(JSON.stringify({ task_id: result.task_id }));
+  // task_id 标识后台任务，Flash 的查询接口需要单独的 video_id。
+  const data = JSON.parse(text);
+  if (typeof data?.video_id !== "string" || !data.video_id) {
+    throw new Error("No video_id in response: " + text);
+  }
+  console.log(JSON.stringify({ task_id: data.task_id ?? data.id, video_id: data.video_id }));
 }
 
 main().catch((err) => {

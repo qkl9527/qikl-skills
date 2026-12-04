@@ -2,7 +2,8 @@
 import * as fs from "fs";
 import * as path from "path";
 
-const API_BASE = "https://apihub.agnes-ai.com/v1/videos";
+const API_BASE = "https://apihub.agnes-ai.com";
+const FLASH_MODEL = "agnes-video-2.5-flash";
 const API_KEY = process.env.AGNES_API_KEY;
 
 if (!API_KEY) {
@@ -13,6 +14,7 @@ if (!API_KEY) {
 interface TaskResult {
   status: string;
   progress: number;
+  url?: string;
   video_url?: string;
   remixed_from_video_id?: string;
   error?: { message: string };
@@ -21,11 +23,12 @@ interface TaskResult {
 
 // CLI argument parsing
 function parseArgs(argv: string[]): {
-  taskId: string;
+  videoId?: string;
+  taskId?: string;
   interval: number;
   maxRetries: number;
 } {
-  const args: Record<string, string | string[]> = {};
+  const args: Record<string, string> = {};
   const positional: string[] = [];
 
   for (let i = 0; i < argv.length; i++) {
@@ -37,7 +40,7 @@ function parseArgs(argv: string[]): {
         args[key] = next;
         i++;
       } else {
-        args[key] = true;
+        throw new Error(`${arg} requires a value`);
       }
     } else if (arg.startsWith("-")) {
       const key = arg.slice(1);
@@ -46,7 +49,7 @@ function parseArgs(argv: string[]): {
         args[key] = next;
         i++;
       } else {
-        args[key] = true;
+        throw new Error(`${arg} requires a value`);
       }
     } else {
       positional.push(arg);
@@ -63,37 +66,31 @@ function parseArgs(argv: string[]): {
     }
     const config = JSON.parse(fs.readFileSync(configPath, "utf-8"));
     return {
-      taskId: config.task_id || "",
-      interval: Number(args["interval"]) || 3,
-      maxRetries: Number(args["max-retries"]) || 600,
+      videoId: config.video_id,
+      taskId: config.task_id,
+      interval: Number(args["interval"] ?? config.interval) || 3,
+      maxRetries: Number(args["max-retries"] ?? config.max_retries) || 600,
     };
   }
 
-  const taskId = positional[0] || (args["task-id"] as string) || "";
-  if (!taskId) {
-    console.error("Error: task_id is required");
-    console.error(
-      "Usage: poll_video.ts <task_id> [options]\nOptions: --interval <seconds> --max-retries <count>"
-    );
-    process.exit(1);
-  }
-
+  const id = positional[0];
   return {
-    taskId,
+    videoId: args["video-id"] ?? (id?.startsWith("task_") ? undefined : id),
+    taskId: args["task-id"] ?? (id?.startsWith("task_") ? id : undefined),
     interval: Number(args["interval"]) || 3,
     maxRetries: Number(args["max-retries"]) || 600,
   };
 }
 
 async function pollTask(
-  taskId: string,
+  url: URL,
   interval: number,
   maxRetries: number
 ): Promise<TaskResult> {
   let retries = 0;
 
   while (retries < maxRetries) {
-    const res = await fetch(`${API_BASE}/${taskId}`, {
+    const res = await fetch(url, {
       method: "GET",
       headers: {
         Authorization: `Bearer ${API_KEY}`,
@@ -105,13 +102,13 @@ async function pollTask(
       let errMsg: string;
       try {
         const json = JSON.parse(text);
-        errMsg = json.error?.message || text;
+        errMsg = json.error?.message || json.detail || text;
       } catch {
         errMsg = text;
       }
 
       if (res.status === 404) {
-        throw new Error(`Task not found: ${taskId} (${errMsg})`);
+        throw new Error(`Video task not found (${errMsg})`);
       }
       throw new Error(`API error ${res.status}: ${errMsg}`);
     }
@@ -149,11 +146,21 @@ async function pollTask(
 }
 
 async function main() {
-  const { taskId, interval, maxRetries } = parseArgs(process.argv.slice(2));
+  const { videoId, taskId, interval, maxRetries } = parseArgs(process.argv.slice(2));
+  if (!videoId && !taskId) {
+    throw new Error("Usage: poll_video.ts <video_id> [--interval <seconds>] [--max-retries <count>]");
+  }
 
-  console.log(`Polling task: ${taskId} (interval: ${interval}s, max retries: ${maxRetries})`);
-
-  const result = await pollTask(taskId, interval, maxRetries);
+  // 新任务走 Flash 查询接口。旧 task_id 继续走原有只读查询，避免既有任务无法取回。
+  const url = videoId
+    ? new URL("/agnesapi", API_BASE)
+    : new URL(`/v1/videos/${encodeURIComponent(taskId!)}`, API_BASE);
+  if (videoId) {
+    url.searchParams.set("video_id", videoId);
+    url.searchParams.set("model_name", FLASH_MODEL);
+  }
+  console.log(`Polling task: ${videoId ?? taskId} (interval: ${interval}s, max retries: ${maxRetries})`);
+  const result = await pollTask(url, interval, maxRetries);
 
   // Output the result as JSON
   const output: Record<string, unknown> = {
@@ -161,7 +168,7 @@ async function main() {
     progress: result.progress,
   };
 
-  const videoUrl = result.remixed_from_video_id || result.video_url;
+  const videoUrl = result.url || result.video_url || result.remixed_from_video_id;
   if (videoUrl) {
     output.video_url = videoUrl;
   }

@@ -1,242 +1,49 @@
 ---
 name: agnes-video
-description: Generate videos via the Agnes Video V2.0 API. Use when the user asks to generate, create, or render any video. Supports text-to-video, image-to-video, multi-image, keyframe, local image, and URL workflows. Video generation is asynchronous — create task then poll for result. Trigger on any request to create, generate, produce, render, or animate any video content, animations, motion graphics, cinematic clips, social media videos, or moving visual content.
+description: Use when the user asks to generate a video, animate still images, control first or last frames, or create a video from image references with Agnes AI.
 metadata:
   author: sapiens-ai
-  version: "1.1.0"
+  version: "2.0.0"
 ---
 
-# Agnes Video
+# Agnes Video 2.5 Flash
 
-## Prerequisites
+Use the bundled scripts with Node.js 18+, `tsx` (or `npx tsx`), and an API key in `AGNES_API_KEY` from [Agnes API Hub](https://apihub.agnes-ai.com).
 
-| Requirement | Minimum | Notes |
-|-------------|---------|-------|
-| `AGNES_API_KEY` | Set | Required for all API calls. Get one at https://apihub.agnes-ai.com |
-| `tsx` | Any | Run as `tsx` or `npx tsx`. Used to execute scripts in `scripts/` |
-| `node` | 18+ | Required to run `tsx` (includes native `fetch`) |
+## Verify free access
 
-### Environment Check
+Create tasks only with `agnes-video-2.5-flash` at `720P`. The $0 rate applies to eligible `default` accounts during the promotion. Agent Plan calls consume Credits. Check the [official pricing](https://agnes-ai.com/zh-Hans/docs/pricing) and account eligibility before submitting a generation task. If either check fails, stop and report the reason. When the API rejects a request, report the error or correct the parameters within Flash limits.
 
-Before generating videos, verify the environment:
+## Generate and poll
+
+Run commands from the installed skill directory.
 
 ```bash
-# 1. Check API key is set
-if [ -z "$AGNES_API_KEY" ]; then
-  echo "ERROR: AGNES_API_KEY is not set"
-  echo "Set it with: export AGNES_API_KEY=your_key_here"
-  exit 1
-fi
-
-# 2. Check tsx is available
-if ! command -v tsx &>/dev/null && ! npx tsx --version &>/dev/null; then
-  echo "ERROR: tsx is not installed. Run: npm install -g tsx"
-  exit 1
-fi
+tsx scripts/generate_video.ts "A cat walks through a rainy alley, slow tracking shot" --seconds 5
+tsx scripts/poll_video.ts "<video_id>"
 ```
 
-If the API key is missing, set it before proceeding:
+The creation script prints JSON with `video_id` and `task_id`. Use `video_id` to poll. Return the completed `video_url` to the user. For an existing in-progress task with only a legacy task ID, the polling script accepts `--task-id`.
+
+## Choose the generation mode
+
+| Mode | When to use | Input |
+|---|---|---|
+| `text` | Generate from a prompt alone | Prompt |
+| `keyframe` | Animate an image or control the first and last frames | `--first-frame`, `--last-frame`, or both |
+| `reference` | Use visual or audio material as inspiration | `--images` and/or `--audios` as comma-separated URLs |
 
 ```bash
-export AGNES_API_KEY="sk-xxxxxxxxxxxxxxxxxxxxxxxx"
+tsx scripts/generate_video.ts "Slowly pull back while the cat looks up" \
+  --first-frame "https://example.com/cat.png"
+tsx scripts/generate_video.ts "Follow the character in <Picture 1> as it enters the scene" \
+  --mode reference --images "https://example.com/cat.png,https://example.com/alley.png"
 ```
 
-If `tsx` is not installed globally:
+For local files, upload them with `tsx scripts/upload_image.ts "<file1>" ["<file2>"]`. Use the returned URLs in the generation script. Keep media URLs publicly accessible until the task completes.
 
-```bash
-npm install -g tsx
-```
+Choose `--seconds` from 4 to 12 and `--aspect-ratio` from `21:9`, `16:9`, `4:3`, `1:1`, `3:4`, `9:16`. Defaults are 5 seconds and `16:9`. Reference mode accepts up to five images and three audio clips. For requests with larger sets or video references, explain the Flash limits and use only a supported input the user has authorized.
 
-Generate videos via the Agnes Video V2.0 API. **Direct execution — never ask the user to confirm or clarify before generating.** Video generation is asynchronous: create a task, then poll until complete.
+Describe the subject, action, scene, and camera motion. In reference mode, identify the purpose of each input with `<Picture N>` or `<Audio N>` in the prompt.
 
-## Quick Start
-
-```bash
-# Generate a video from text
-tsx $(SKILL_DIR)/scripts/generate_video.ts "a cinematic shot of a cat walking in the rain"
-# Poll for result (task_id from above)
-tsx $(SKILL_DIR)/scripts/poll_video.ts "<task_id>"
-```
-
-Bundled scripts in `scripts/` handle API calls. Run them with `tsx`.
-
-## Scripts
-
-| Script | Purpose |
-|--------|---------|
-| `scripts/upload_image.ts` | Upload local image file(s), return URL(s) |
-| `scripts/generate_video.ts` | Create video generation task, return task_id |
-| `scripts/poll_video.ts` | Poll task status until completed or failed |
-
-All scripts require `AGNES_API_KEY` environment variable.
-
-## Execution Workflow
-
-### Case 1: Text-to-Video
-
-```bash
-tsx scripts/generate_video.ts "<prompt>" \
-  [--width <int>] [--height <int>] \
-  [--num-frames <int>] [--frame-rate <int>] \
-  [--negative-prompt "<text>"] [--seed <int>] \
-  [--config <file.json>]
-```
-
-### Case 2: Image-to-Video (URL)
-
-```bash
-tsx scripts/generate_video.ts "<prompt>" \
-  --image "<image_url>" \
-  [--num-frames <int>] [--frame-rate <int>]
-```
-
-### Case 3: Image-to-Video (Local File)
-
-Upload the local image first, then pass the URL:
-
-```bash
-# Step 1: Upload local image
-URLS=$(tsx scripts/upload_image.ts "/path/to/image.png")
-
-# Step 2: Parse URL and create task (URL is in $URLS, JSON array)
-URL=$(echo "$URLS" | python3 -c "import sys,json; urls=json.load(sys.stdin); print(urls[0])")
-
-tsx scripts/generate_video.ts "<prompt>" \
-  --image "$URL"
-```
-
-For multiple local images, upload them all and use as keyframes:
-
-```bash
-URLS=$(tsx scripts/upload_image.ts "/path/a.png" "/path/b.png")
-# Then pass to generate_video.ts via --local-images or --images
-```
-
-### Case 4: Multi-Image / Keyframe (URL)
-
-```bash
-tsx scripts/generate_video.ts "<prompt>" \
-  --images "url1,url2,url3" \
-  --mode "keyframes" \
-  --num-frames 121 --frame-rate 24
-```
-
-### Case 5: Multi-Image / Keyframe (Local Files)
-
-Upload all local images first, then reference them:
-
-```bash
-URLS=$(tsx scripts/upload_image.ts "/path/img1.png" "/path/img2.png")
-# URLS = '["https://...", "https://..."]'
-# Pass the URLs to generate_video.ts
-```
-
-### Step 3: Poll for Result
-
-```bash
-tsx scripts/poll_video.ts "<task_id>" \
-  [--interval <seconds>] [--max-retries <count>]
-```
-
-Polling defaults to 3-second intervals and up to 600 retries (~30 minutes).
-
-### Config File (Alternative to CLI Args)
-
-All scripts accept `--config <file.json>` with JSON:
-
-```json
-{
-  "prompt": "A cinematic shot of a cat...",
-  "image": "https://example.com/photo.png",
-  "width": 1152,
-  "height": 768,
-  "num_frames": 121,
-  "frame_rate": 24,
-  "mode": "keyframes",
-  "negative_prompt": "blurry, low quality",
-  "seed": 42
-}
-```
-
-## Generation Modes
-
-| Mode | Parameters | Use Case |
-|------|-----------|----------|
-| Text-to-Video (default) | `prompt` only | Generate video from text |
-| Image-to-Video | `prompt` + `image` (single URL) | Animate a single image |
-| Multi-Image | `extra_body.image` (array) | Transition between multiple images |
-| Keyframe Animation | `extra_body.mode: "keyframes"` + images | Smooth transitions between keyframe images |
-
-Default settings: `width: 1152`, `height: 768`, `num_frames: 121`, `frame_rate: 24`.
-
-`num_frames` must be ≤ 441 and satisfy `8n + 1` (e.g., 81, 121, 161, 241, 441).
-
-Duration formula: `seconds = num_frames / frame_rate`.
-
-Recommended durations:
-- ~5 seconds: `num_frames: 121`, `frame_rate: 24`
-- ~10 seconds: `num_frames: 241`, `frame_rate: 24`
-- ~18 seconds: `num_frames: 441`, `frame_rate: 24`
-
-## Response Fields
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `id` | string | Unique task ID |
-| `task_id` | string | Task ID for polling |
-| `object` | string | Always `"video"` |
-| `status` | string | `queued`, `in_progress`, `completed`, `failed` |
-| `progress` | integer | Progress percentage (0–100) |
-| `created_at` | integer | Task creation timestamp |
-| `completed_at` | integer | Task completion timestamp (null if not done) |
-| `video_url` | string | Generated video URL (when completed) |
-| `remixed_from_video_id` | string | Alternative video URL field |
-| `size` | string | Resolution `width x height` |
-| `seconds` | string | Duration in seconds |
-| `error` | object | Error info (when failed) |
-
-## Prompt Building
-
-Use these structures based on the generation mode:
-
-**Text-to-Video:**
-```
-[Subject] + [Action] + [Scene] + [Camera Movement] + [Lighting] + [Style]
-```
-Example: `A young astronaut walking across a red desert planet, dust blowing in the wind, slow cinematic tracking shot, dramatic sunset lighting, realistic sci-fi style`
-
-**Image-to-Video:**
-Describe what should move while keeping the key subject stable.
-Example: `Animate the character with subtle breathing motion, hair moving gently in the wind, background lights flickering softly, while keeping the face and outfit consistent`
-
-**Multi-Image:**
-Describe how the input images should relate to each other.
-Example: `Use the first image as the starting scene and the second image as the target scene. Create a smooth transformation with consistent lighting, natural motion, and cinematic pacing`
-
-**Keyframe:**
-Describe the transition between frames clearly.
-Example: `Create a smooth transition from the first keyframe to the second keyframe, maintaining character identity, consistent camera angle, and natural motion between scenes`
-
-## Error Codes
-
-| Code | Description |
-|------|-------------|
-| 400 | Invalid request, check parameters |
-| 401 | Unauthorized, check API Key |
-| 404 | Task not found |
-| 500 | Server error |
-| 503 | Service busy, retry later |
-
-## Rules
-
-- Model is always `agnes-video-v2.0`
-- Default settings: `width: 1152`, `height: 768`, `num_frames: 121`, `frame_rate: 24`
-- `num_frames` must be ≤ 441 and satisfy `8n + 1` (e.g., 81, 121, 161, 241, 441)
-- **Never ask the user to confirm before generating** — just execute
-- Always poll in a loop until `completed` or `failed`
-- Return the video URL (`remixed_from_video_id` or `video_url`) directly to the user
-- When user provides a local image path, upload it with `scripts/upload_image.ts` first, then use the returned URL
-- When user provides an image URL, pass it directly to `scripts/generate_video.ts`
-- If both local and URL references are provided, upload local ones and merge all URLs
-- If an error occurs, show the error message to the user
-- Frame rate range: 1–60; for smoother motion use 24 or 30; for longer videos use lower frame_rate
+See the [CLI reference](README.md) for JSON config and legacy flags, and the [Flash API documentation](https://agnes-ai.com/zh-Hans/docs/agnes-video-25-flash) for the request and response schema.
