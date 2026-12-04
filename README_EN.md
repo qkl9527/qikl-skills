@@ -8,6 +8,10 @@ AI agent skills for productivity, shared by qikl for Claude Code, Codex, OpenCod
 
 ## Skills Catalog
 
+[Skill groups and classification (中文)](docs/skill-groups.md)
+
+### Visual · Design and Creative Assets
+
 | Skills | What it does | Outputs / Use cases |
 | --- | --- | --- |
 | [`qikl-dankoe-illustration`](#qikl-dankoe-illustration--ultra-dense-linocut-prompt-generator) | Design DanKoe-style article illustrations with dense black-and-white engraving lines. | An English prompt ready to paste into Midjourney, with a Chinese translation · Article illustrations and covers |
@@ -69,9 +73,9 @@ Use qikl-dankoe-illustration to design a DanKoe-style cover for my article.
   translation.
 ```
 
-The lighthouse keeper before dawn started as a bilingual prompt. Agnes Image 2.5 Flash rendered this 3:2 image from the English version. [Read both prompts](skills/qikl-dankoe-illustration/README.md)
+The lighthouse keeper before dawn started as a bilingual prompt. Agnes Image 2.5 Flash rendered this 3:2 image from the English version. [Read both prompts](skills/visual/qikl-dankoe-illustration/README.md)
 
-![Lighthouse keeper and waves rendered in dense black-and-white engraving lines](skills/qikl-dankoe-illustration/examples/lighthouse.webp)
+![Lighthouse keeper and waves rendered in dense black-and-white engraving lines](skills/visual/qikl-dankoe-illustration/examples/lighthouse.webp)
 
 ### qikl-terminal-ansi-poster · Terminal-Style Posters
 
@@ -90,9 +94,9 @@ Set the title to RELEASE CHECKLIST and use the classic theme.
 Export PNG, HTML, and ANSI text, and check that all the text fits.
 ```
 
-The bundled seven-step pstack example produced an 853 × 1280 poster, plus HTML and ANSI text. [Example JSON](skills/qikl-terminal-ansi-poster/assets/example-spec.json) · [Rendering command and layout check (中文)](skills/qikl-terminal-ansi-poster/README.md)
+The bundled seven-step pstack example produced an 853 × 1280 poster, plus HTML and ANSI text. [Example JSON](skills/visual/qikl-terminal-ansi-poster/assets/example-spec.json) · [Rendering command and layout check (中文)](skills/visual/qikl-terminal-ansi-poster/README.md)
 
-![Seven-step pstack engineering workflow presented as a terminal poster](skills/qikl-terminal-ansi-poster/examples/pstack.png)
+![Seven-step pstack engineering workflow presented as a terminal poster](skills/visual/qikl-terminal-ansi-poster/examples/pstack.png)
 
 ### qikl-ansi-asset-forge · Terminal Art Assets
 
@@ -106,9 +110,9 @@ Use qikl-ansi-asset-forge to make assets for a terminal-style poster.
 - Return the two titles and the palette separately for easy copying.
 ```
 
-The `SIGNAL` sample uses four rows of half-blocks or seven rows of full blocks, with colors from the `amber` palette. The paper boat was also converted into a 56-column Braille drawing. [Reproduction commands (中文)](skills/qikl-ansi-asset-forge/README.md) · [Copy the Braille drawing](skills/qikl-ansi-asset-forge/examples/paper-boat.braille.txt)
+The `SIGNAL` sample uses four rows of half-blocks or seven rows of full blocks, with colors from the `amber` palette. The paper boat was also converted into a 56-column Braille drawing. [Reproduction commands (中文)](skills/visual/qikl-ansi-asset-forge/README.md) · [Copy the Braille drawing](skills/visual/qikl-ansi-asset-forge/examples/paper-boat.braille.txt)
 
-![Two versions of SIGNAL in amber dot-matrix lettering](skills/qikl-ansi-asset-forge/examples/signal.png)
+![Two versions of SIGNAL in amber dot-matrix lettering](skills/visual/qikl-ansi-asset-forge/examples/signal.png)
 
 ### qikl-agnes-video · Agnes Video 2.5 Flash
 
@@ -124,7 +128,7 @@ Use qikl-agnes-video to create a short clip of a drifting paper boat.
 - Share the MP4 link once the clip is ready.
 ```
 
-The sample requested a 5-second, 16:9, 720P clip of a drifting paper boat. The API repeatedly returned HTTP 503 (`video_queue_full`) before assigning a `video_id`, so the run produced no clip. [Full prompt and commands](skills/qikl-agnes-video/README.md) · [See the CLI response](skills/qikl-agnes-video/examples/queue-full.png)
+The sample requested a 5-second, 16:9, 720P clip of a drifting paper boat. The API repeatedly returned HTTP 503 (`video_queue_full`) before assigning a `video_id`, so the run produced no clip. [Full prompt and commands](skills/visual/qikl-agnes-video/README.md) · [See the CLI response](skills/visual/qikl-agnes-video/examples/queue-full.png)
 
 ### qikl-agnes-image · Agnes Image 2.5 Flash
 
@@ -139,9 +143,9 @@ Use qikl-agnes-image to create a still life of a paper boat.
 - Save it as paper-boat.png.
 ```
 
-The prompt called for an orange origami boat and brass compass in morning light. The 1024 × 768 request returned a 1152 × 864 image. [Full prompt and reproduction command](skills/qikl-agnes-image/README.md)
+The prompt called for an orange origami boat and brass compass in morning light. The 1024 × 768 request returned a 1152 × 864 image. [Full prompt and reproduction command](skills/visual/qikl-agnes-image/README.md)
 
-![An orange paper boat and brass compass on a nautical chart in morning light](skills/qikl-agnes-image/examples/paper-boat.webp)
+![An orange paper boat and brass compass on a nautical chart in morning light](skills/visual/qikl-agnes-image/examples/paper-boat.webp)
 
 ## Repo Structure
 
@@ -152,34 +156,37 @@ qikl-skills/
 ├── .gitignore
 ├── assets/
 │   └── readme-cover.webp                  # Repository cover
+├── docs/
+│   └── skill-groups.md                    # Skill groups and classification
 └── skills/
-    ├── qikl-dankoe-illustration/
-    │   ├── SKILL.md
-    │   └── README.md                      # Bilingual prompts and rendered example
-    ├── qikl-terminal-ansi-poster/
-    │   ├── SKILL.md
-    │   ├── README.md                      # Poster preview and rendering command
-    │   ├── assets/
-    │   │   └── example-spec.json
-    │   └── scripts/
-    │       └── render_poster.py
-    ├── qikl-ansi-asset-forge/
-    │   ├── SKILL.md
-    │   ├── README.md                      # Dot-matrix lettering, character art, and palettes
-    │   └── scripts/
-    │       └── forge.py
-    ├── qikl-agnes-video/
-    │   ├── SKILL.md
-    │   ├── README.md · README_CN.md
-    │   └── scripts/
-    │       ├── generate_video.ts          # Create video task
-    │       ├── poll_video.ts              # Poll task status
-    │       └── upload_image.ts            # Upload local images
-    └── qikl-agnes-image/
-        ├── SKILL.md
-        ├── README.md · README_CN.md
-        └── scripts/
-            └── image.tsx                  # Text-to-image / image-to-image CLI
+    └── visual/
+        ├── qikl-dankoe-illustration/
+        │   ├── SKILL.md
+        │   └── README.md                      # Bilingual prompts and rendered example
+        ├── qikl-terminal-ansi-poster/
+        │   ├── SKILL.md
+        │   ├── README.md                      # Poster preview and rendering command
+        │   ├── assets/
+        │   │   └── example-spec.json
+        │   └── scripts/
+        │       └── render_poster.py
+        ├── qikl-ansi-asset-forge/
+        │   ├── SKILL.md
+        │   ├── README.md                      # Dot-matrix lettering, character art, and palettes
+        │   └── scripts/
+        │       └── forge.py
+        ├── qikl-agnes-video/
+        │   ├── SKILL.md
+        │   ├── README.md · README_CN.md
+        │   └── scripts/
+        │       ├── generate_video.ts          # Create video task
+        │       ├── poll_video.ts              # Poll task status
+        │       └── upload_image.ts            # Upload local images
+        └── qikl-agnes-image/
+            ├── SKILL.md
+            ├── README.md · README_CN.md
+            └── scripts/
+                └── image.tsx                  # Text-to-image / image-to-image CLI
 ```
 
 > Local directories such as `md/private/` and `output/` are listed in `.gitignore` and not tracked in the repo.

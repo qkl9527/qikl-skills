@@ -8,6 +8,10 @@ qikl 分享的 AI Agent 生产力 SKILLS，适用于 Claude Code、Codex、OpenC
 
 ## Skills 目录
 
+[Skill 分组与归类规则](docs/skill-groups.md)
+
+### Visual · 视觉设计与创意素材
+
 | Skills | 介绍 / 能做什么 | 产物 / 适合场景 |
 | --- | --- | --- |
 | [`qikl-dankoe-illustration`](#qikl-dankoe-illustration--极密线雕提示词生成器) | 为文章设计 DanKoe 风格的黑白细线雕刻配图。 | 可粘贴到 Midjourney 的英文出图指令，附中文对照 · 文章插图、封面 |
@@ -67,9 +71,9 @@ git clone https://github.com/qkl9527/qikl-skills
 - 给我可粘贴到 Midjourney 的英文提示词，并附中文对照。
 ```
 
-用双语提示词设计「黎明前的守塔人」。Agnes Image 2.5 Flash 根据英文提示词渲染了这张 3:2 参考图。[查看完整提示词](skills/qikl-dankoe-illustration/README.md)
+用双语提示词设计「黎明前的守塔人」。Agnes Image 2.5 Flash 根据英文提示词渲染了这张 3:2 参考图。[查看完整提示词](skills/visual/qikl-dankoe-illustration/README.md)
 
-![守塔人、灯塔与海浪的黑白排线](skills/qikl-dankoe-illustration/examples/lighthouse.webp)
+![守塔人、灯塔与海浪的黑白排线](skills/visual/qikl-dankoe-illustration/examples/lighthouse.webp)
 
 ### qikl-terminal-ansi-poster · 终端风海报
 
@@ -88,9 +92,9 @@ git clone https://github.com/qkl9527/qikl-skills
 输出 PNG、HTML 和 ANSI 文本，并检查正文是否被裁切。
 ```
 
-仓库自带的 pstack 七步流程被排成 853 × 1280 的海报，同时生成了 HTML 和 ANSI 文本。[示例 JSON](skills/qikl-terminal-ansi-poster/assets/example-spec.json) · [运行命令和布局检查](skills/qikl-terminal-ansi-poster/README.md)
+仓库自带的 pstack 七步流程被排成 853 × 1280 的海报，同时生成了 HTML 和 ANSI 文本。[示例 JSON](skills/visual/qikl-terminal-ansi-poster/assets/example-spec.json) · [运行命令和布局检查](skills/visual/qikl-terminal-ansi-poster/README.md)
 
-![pstack 七步工程流程终端海报](skills/qikl-terminal-ansi-poster/examples/pstack.png)
+![pstack 七步工程流程终端海报](skills/visual/qikl-terminal-ansi-poster/examples/pstack.png)
 
 ### qikl-ansi-asset-forge · 点阵素材
 
@@ -104,9 +108,9 @@ git clone https://github.com/qkl9527/qikl-skills
 - 把两个标题和主题色分别给我，方便复制。
 ```
 
-`SIGNAL` 的半块字占 4 行，全块字占 7 行，配色取自 `amber` 主题。纸船图也转成了 56 列 Braille 字符画。[复现命令](skills/qikl-ansi-asset-forge/README.md) · [复制纸船字符画](skills/qikl-ansi-asset-forge/examples/paper-boat.braille.txt)
+`SIGNAL` 的半块字占 4 行，全块字占 7 行，配色取自 `amber` 主题。纸船图也转成了 56 列 Braille 字符画。[复现命令](skills/visual/qikl-ansi-asset-forge/README.md) · [复制纸船字符画](skills/visual/qikl-ansi-asset-forge/examples/paper-boat.braille.txt)
 
-![琥珀色 SIGNAL 的两种点阵输出](skills/qikl-ansi-asset-forge/examples/signal.png)
+![琥珀色 SIGNAL 的两种点阵输出](skills/visual/qikl-ansi-asset-forge/examples/signal.png)
 
 ### qikl-agnes-video · Agnes Video 2.5 Flash
 
@@ -121,7 +125,7 @@ git clone https://github.com/qkl9527/qikl-skills
 - 生成完成后给我 MP4 链接。
 ```
 
-示例请求一段 5 秒、16:9、720P 的纸船短片。创建接口多次返回 HTTP 503（`video_queue_full`），服务没有分配 `video_id`，因此没有成片。[示例提示词与创建、轮询命令](skills/qikl-agnes-video/README_CN.md) · [查看实际报错](skills/qikl-agnes-video/examples/queue-full.png)
+示例请求一段 5 秒、16:9、720P 的纸船短片。创建接口多次返回 HTTP 503（`video_queue_full`），服务没有分配 `video_id`，因此没有成片。[示例提示词与创建、轮询命令](skills/visual/qikl-agnes-video/README_CN.md) · [查看实际报错](skills/visual/qikl-agnes-video/examples/queue-full.png)
 
 ### qikl-agnes-image · Agnes Image 2.5 Flash
 
@@ -136,9 +140,9 @@ git clone https://github.com/qkl9527/qikl-skills
 - 保存为 paper-boat.png。
 ```
 
-以晨光、橙色折纸船和黄铜指南针为提示词。请求尺寸为 1024 × 768，实际返回 1152 × 864。[完整提示词与复现命令](skills/qikl-agnes-image/README_CN.md)
+以晨光、橙色折纸船和黄铜指南针为提示词。请求尺寸为 1024 × 768，实际返回 1152 × 864。[完整提示词与复现命令](skills/visual/qikl-agnes-image/README_CN.md)
 
-![晨光下的橙色纸船和指南针](skills/qikl-agnes-image/examples/paper-boat.webp)
+![晨光下的橙色纸船和指南针](skills/visual/qikl-agnes-image/examples/paper-boat.webp)
 
 ## 仓库结构
 
@@ -149,34 +153,37 @@ qikl-skills/
 ├── .gitignore
 ├── assets/
 │   └── readme-cover.webp                  # 仓库宣传封面
+├── docs/
+│   └── skill-groups.md                    # Skill 分组与归类规则
 └── skills/
-    ├── qikl-dankoe-illustration/
-    │   ├── SKILL.md
-    │   └── README.md                      # 双语提示词与渲染示例
-    ├── qikl-terminal-ansi-poster/
-    │   ├── SKILL.md
-    │   ├── README.md                      # 海报预览与渲染命令
-    │   ├── assets/
-    │   │   └── example-spec.json
-    │   └── scripts/
-    │       └── render_poster.py
-    ├── qikl-ansi-asset-forge/
-    │   ├── SKILL.md
-    │   ├── README.md                      # 点阵标题、字符画与主题色
-    │   └── scripts/
-    │       └── forge.py
-    ├── qikl-agnes-video/
-    │   ├── SKILL.md
-    │   ├── README.md · README_CN.md
-    │   └── scripts/
-    │       ├── generate_video.ts          # 创建视频任务
-    │       ├── poll_video.ts              # 轮询任务状态
-    │       └── upload_image.ts            # 上传本地图片
-    └── qikl-agnes-image/
-        ├── SKILL.md
-        ├── README.md · README_CN.md
-        └── scripts/
-            └── image.tsx                  # 文生图 / 图生图 CLI
+    └── visual/
+        ├── qikl-dankoe-illustration/
+        │   ├── SKILL.md
+        │   └── README.md                      # 双语提示词与渲染示例
+        ├── qikl-terminal-ansi-poster/
+        │   ├── SKILL.md
+        │   ├── README.md                      # 海报预览与渲染命令
+        │   ├── assets/
+        │   │   └── example-spec.json
+        │   └── scripts/
+        │       └── render_poster.py
+        ├── qikl-ansi-asset-forge/
+        │   ├── SKILL.md
+        │   ├── README.md                      # 点阵标题、字符画与主题色
+        │   └── scripts/
+        │       └── forge.py
+        ├── qikl-agnes-video/
+        │   ├── SKILL.md
+        │   ├── README.md · README_CN.md
+        │   └── scripts/
+        │       ├── generate_video.ts          # 创建视频任务
+        │       ├── poll_video.ts              # 轮询任务状态
+        │       └── upload_image.ts            # 上传本地图片
+        └── qikl-agnes-image/
+            ├── SKILL.md
+            ├── README.md · README_CN.md
+            └── scripts/
+                └── image.tsx                  # 文生图 / 图生图 CLI
 ```
 
 > `md/private/`、`output/` 等本地目录已在 `.gitignore` 中，不纳入版本库。
