@@ -8,15 +8,15 @@ AI agent skills for productivity, shared by qikl for Claude Code, Codex, OpenCod
 
 ## Skills Catalog
 
-| Skill                                                                                         | What it does                                                                            |
-| --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| [`qikl-dankoe-illustration`](#qikl-dankoe-illustration--ultra-dense-linocut-prompt-generator) | Write English and Chinese Midjourney prompts for fine-line engravings.                  |
-| [`qikl-terminal-ansi-poster`](#qikl-terminal-ansi-poster--terminal-style-posters)                       | Lay out workflows, commands, and checklists as PNG, HTML, and ANSI posters.             |
-| [`qikl-ansi-asset-forge`](#qikl-ansi-asset-forge--terminal-art-assets)                                  | Make dot-matrix titles, Braille or ASCII art, and terminal palettes.                    |
-| [`qikl-agnes-video`](#qikl-agnes-video--agnes-video-25-flash)                                           | Generate short videos from text, keyframes, or references. The sample hit a full queue. |
-| [`qikl-agnes-image`](#qikl-agnes-image--agnes-image-25-flash)                                           | Generate illustrations, concept art, and product imagery from text or image references. |
+| Skills | What it does | Outputs / Use cases |
+| --- | --- | --- |
+| [`qikl-dankoe-illustration`](#qikl-dankoe-illustration--ultra-dense-linocut-prompt-generator) | Design DanKoe-style article illustrations with dense black-and-white engraving lines. | An English prompt ready to paste into Midjourney, with a Chinese translation · Article illustrations and covers |
+| [`qikl-terminal-ansi-poster`](#qikl-terminal-ansi-poster--terminal-style-posters) | Lay out a workflow, command sequence, or checklist as a vertical terminal poster with a window frame and tree structure. | PNG, HTML, and ANSI text · How-to guides, release workflows, and technical write-ups |
+| [`qikl-ansi-asset-forge`](#qikl-ansi-asset-forge--terminal-art-assets) | Make dot-matrix titles and terminal palettes, or turn photos and icons into character art. | Dot-matrix lettering, Braille or ASCII art, and palettes · Terminal covers and poster assets |
+| [`qikl-agnes-video`](#qikl-agnes-video--agnes-video-25-flash) | Generate clips from text, guide them with first and last frames, or use image and audio references. | 720P MP4 · Animated product shots and storyboard previews |
+| [`qikl-agnes-image`](#qikl-agnes-image--agnes-image-25-flash) | Generate images from text or use references to change the style, replace the scene, or produce variations. | Image file or URL · Concept art, social graphics, and product visuals |
 
-[Install](#how-to-install) · [See the samples](#sample-results)
+[Install](#how-to-install) · [Usage and samples](#skills-and-sample-results)
 
 ## How to Install
 
@@ -52,9 +52,22 @@ git clone https://github.com/qkl9527/qikl-skills
 
 Poster rendering and image-to-character conversion require Python 3 and Pillow. Agnes image and video generation require Node.js 18+, `tsx`, and a valid `AGNES_API_KEY`. [Get an Agnes API key](https://apihub.agnes-ai.com) · [Check pricing and eligibility](https://agnes-ai.com/zh-Hans/docs/pricing)
 
-## Sample Results
+## Skills and Sample Results
 
 ### qikl-dankoe-illustration · Ultra-Dense Linocut Prompt Generator
+
+**Usage**
+
+```text
+Use qikl-dankoe-illustration to design a DanKoe-style cover for my article.
+
+- The theme is a lighthouse keeper before dawn.
+- Show the keeper, the lighthouse, and curling waves in dense black-and-white
+  lines.
+- Use a 3:2 landscape composition with no lettering.
+- Give me an English prompt I can paste into Midjourney and a Chinese
+  translation.
+```
 
 The lighthouse keeper before dawn started as a bilingual prompt. Agnes Image 2.5 Flash rendered this 3:2 image from the English version. [Read both prompts](skills/qikl-dankoe-illustration/README.md)
 
@@ -62,11 +75,36 @@ The lighthouse keeper before dawn started as a bilingual prompt. Agnes Image 2.5
 
 ### qikl-terminal-ansi-poster · Terminal-Style Posters
 
+**Usage**
+
+```text
+Use qikl-terminal-ansi-poster to turn this release checklist into a vertical
+terminal poster.
+Set the title to RELEASE CHECKLIST and use the classic theme.
+
+1. Build — Prepare the release package
+2. Test — Run the tests
+3. Deploy — Publish the release
+4. Verify — Check the live release
+
+Export PNG, HTML, and ANSI text, and check that all the text fits.
+```
+
 The bundled seven-step pstack example produced an 853 × 1280 poster, plus HTML and ANSI text. [Example JSON](skills/qikl-terminal-ansi-poster/assets/example-spec.json) · [Rendering command and layout check (中文)](skills/qikl-terminal-ansi-poster/README.md)
 
 ![Seven-step pstack engineering workflow presented as a terminal poster](skills/qikl-terminal-ansi-poster/examples/pstack.png)
 
 ### qikl-ansi-asset-forge · Terminal Art Assets
+
+**Usage**
+
+```text
+Use qikl-ansi-asset-forge to make assets for a terminal-style poster.
+
+- Render SIGNAL as both half-block and full-block dot-matrix lettering.
+- Use the amber palette and export it as CSS variables.
+- Return the two titles and the palette separately for easy copying.
+```
 
 The `SIGNAL` sample uses four rows of half-blocks or seven rows of full blocks, with colors from the `amber` palette. The paper boat was also converted into a 56-column Braille drawing. [Reproduction commands (中文)](skills/qikl-ansi-asset-forge/README.md) · [Copy the Braille drawing](skills/qikl-ansi-asset-forge/examples/paper-boat.braille.txt)
 
@@ -74,9 +112,32 @@ The `SIGNAL` sample uses four rows of half-blocks or seven rows of full blocks, 
 
 ### qikl-agnes-video · Agnes Video 2.5 Flash
 
+**Usage**
+
+```text
+Use qikl-agnes-video to create a short clip of a drifting paper boat.
+
+- At dawn, an orange paper boat drifts through a tidal pool beside a
+  lighthouse.
+- Follow the boat at water level in a single continuous shot.
+- Make it 5 seconds long at 720P and 16:9.
+- Share the MP4 link once the clip is ready.
+```
+
 The sample requested a 5-second, 16:9, 720P clip of a drifting paper boat. The API repeatedly returned HTTP 503 (`video_queue_full`) before assigning a `video_id`, so the run produced no clip. [Full prompt and commands](skills/qikl-agnes-video/README.md) · [See the CLI response](skills/qikl-agnes-video/examples/queue-full.png)
 
 ### qikl-agnes-image · Agnes Image 2.5 Flash
+
+**Usage**
+
+```text
+Use qikl-agnes-image to create a still life of a paper boat.
+
+- Place an orange origami boat and a brass compass on a nautical chart.
+- Shoot from directly overhead, with low morning light casting long shadows.
+- Request an image at 1024 × 768.
+- Save it as paper-boat.png.
+```
 
 The prompt called for an orange origami boat and brass compass in morning light. The 1024 × 768 request returned a 1152 × 864 image. [Full prompt and reproduction command](skills/qikl-agnes-image/README.md)
 

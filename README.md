@@ -8,15 +8,15 @@ qikl 分享的 AI Agent 生产力 SKILLS，适用于 Claude Code、Codex、OpenC
 
 ## Skills 目录
 
-| Skill                                                                         | 能做什么                                                      |
-| ----------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| [`qikl-dankoe-illustration`](#qikl-dankoe-illustration--极密线雕提示词生成器) | 把主题和构图写成中英文 Midjourney 线雕提示词。                |
-| [`qikl-terminal-ansi-poster`](#qikl-terminal-ansi-poster--终端风海报)         | 把流程、命令和清单排成竖版海报，导出 PNG、HTML 和 ANSI 文本。 |
-| [`qikl-ansi-asset-forge`](#qikl-ansi-asset-forge--点阵素材)                   | 生成点阵大字、Braille / ASCII 字符画和终端配色。              |
-| [`qikl-agnes-video`](#qikl-agnes-video--agnes-video-25-flash)                 | 用文字、首尾帧或参考素材生成短视频。本次实测遇到队列满。      |
-| [`qikl-agnes-image`](#qikl-agnes-image--agnes-image-25-flash)                 | 用文字或参考图生成插画、概念图和产品图。                      |
+| Skills | 介绍 / 能做什么 | 产物 / 适合场景 |
+| --- | --- | --- |
+| [`qikl-dankoe-illustration`](#qikl-dankoe-illustration--极密线雕提示词生成器) | 为文章设计 DanKoe 风格的黑白细线雕刻配图。 | 可粘贴到 Midjourney 的英文出图指令，附中文对照 · 文章插图、封面 |
+| [`qikl-terminal-ansi-poster`](#qikl-terminal-ansi-poster--终端风海报) | 把流程、命令或清单排成带终端窗口和树状层级的竖版海报。 | PNG、HTML、ANSI 文本 · 操作指南、发布流程、技术分享 |
+| [`qikl-ansi-asset-forge`](#qikl-ansi-asset-forge--点阵素材) | 制作点阵标题和终端配色，或把照片、图标转成字符画。 | 点阵字、Braille / ASCII 字符画、主题色 · 终端封面、海报素材 |
+| [`qikl-agnes-video`](#qikl-agnes-video--agnes-video-25-flash) | 用文字生成短片，也可用首尾帧引导画面，或加入图片与音频参考。 | 720P MP4 · 产品图动效、短片分镜预演 |
+| [`qikl-agnes-image`](#qikl-agnes-image--agnes-image-25-flash) | 根据文字出图，或用参考图改风格、换场景、生成变体。 | 图像文件或 URL · 概念图、社媒配图、产品图 |
 
-[安装](#如何安装) · [查看效果](#实测效果)
+[安装](#如何安装) · [用法与实测](#skill-和实测效果)
 
 ## 如何安装
 
@@ -52,9 +52,20 @@ git clone https://github.com/qkl9527/qikl-skills
 
 渲染终端海报和把图片转成字符画需要 Python 3 与 Pillow。Agnes 图像和视频需要 Node.js 18+、`tsx` 和有效的 `AGNES_API_KEY`。[获取 Agnes API Key](https://apihub.agnes-ai.com) · [核对定价和账户资格](https://agnes-ai.com/zh-Hans/docs/pricing)
 
-## 实测效果
+## SKILL 和实测效果
 
 ### qikl-dankoe-illustration · 极密线雕提示词生成器
+
+**用法**
+
+```text
+用 qikl-dankoe-illustration 为我的文章设计一张 DanKoe 风格封面。
+
+- 主题是「黎明前的守塔人」。
+- 画面包含灯塔、守塔人和卷起的海浪，用密集的黑白线条表现。
+- 横向 3:2，画面不加文字。
+- 给我可粘贴到 Midjourney 的英文提示词，并附中文对照。
+```
 
 用双语提示词设计「黎明前的守塔人」。Agnes Image 2.5 Flash 根据英文提示词渲染了这张 3:2 参考图。[查看完整提示词](skills/qikl-dankoe-illustration/README.md)
 
@@ -62,11 +73,36 @@ git clone https://github.com/qkl9527/qikl-skills
 
 ### qikl-terminal-ansi-poster · 终端风海报
 
+**用法**
+
+```text
+用 qikl-terminal-ansi-poster 把下面的发布清单排成终端风竖版海报。
+标题用 RELEASE CHECKLIST，使用 classic 配色。
+
+1. Build — 构建发布包
+2. Test — 运行测试
+3. Deploy — 执行发布
+4. Verify — 核验上线结果
+
+正文请使用支持中文的等宽字体。
+输出 PNG、HTML 和 ANSI 文本，并检查正文是否被裁切。
+```
+
 仓库自带的 pstack 七步流程被排成 853 × 1280 的海报，同时生成了 HTML 和 ANSI 文本。[示例 JSON](skills/qikl-terminal-ansi-poster/assets/example-spec.json) · [运行命令和布局检查](skills/qikl-terminal-ansi-poster/README.md)
 
 ![pstack 七步工程流程终端海报](skills/qikl-terminal-ansi-poster/examples/pstack.png)
 
 ### qikl-ansi-asset-forge · 点阵素材
+
+**用法**
+
+```text
+用 qikl-ansi-asset-forge 制作终端风海报素材。
+
+- 文字用 SIGNAL，分别生成半块和全块两种点阵标题。
+- 配色用 amber，导出 CSS 变量。
+- 把两个标题和主题色分别给我，方便复制。
+```
 
 `SIGNAL` 的半块字占 4 行，全块字占 7 行，配色取自 `amber` 主题。纸船图也转成了 56 列 Braille 字符画。[复现命令](skills/qikl-ansi-asset-forge/README.md) · [复制纸船字符画](skills/qikl-ansi-asset-forge/examples/paper-boat.braille.txt)
 
@@ -74,9 +110,31 @@ git clone https://github.com/qkl9527/qikl-skills
 
 ### qikl-agnes-video · Agnes Video 2.5 Flash
 
+**用法**
+
+```text
+用 qikl-agnes-video 生成一段纸船漂流的短片。
+
+- 场景是黎明时的潮池，橙色纸船从灯塔旁漂过。
+- 镜头贴近水面跟拍，保持一个连续镜头。
+- 时长 5 秒，画幅 16:9，分辨率 720P。
+- 生成完成后给我 MP4 链接。
+```
+
 示例请求一段 5 秒、16:9、720P 的纸船短片。创建接口多次返回 HTTP 503（`video_queue_full`），服务没有分配 `video_id`，因此没有成片。[示例提示词与创建、轮询命令](skills/qikl-agnes-video/README_CN.md) · [查看实际报错](skills/qikl-agnes-video/examples/queue-full.png)
 
 ### qikl-agnes-image · Agnes Image 2.5 Flash
+
+**用法**
+
+```text
+用 qikl-agnes-image 生成一张纸船静物图。
+
+- 在海图上放一只橙色折纸船和一个黄铜指南针。
+- 从正上方俯拍，用低角度晨光拉出长影。
+- 请求尺寸 1024 × 768。
+- 保存为 paper-boat.png。
+```
 
 以晨光、橙色折纸船和黄铜指南针为提示词。请求尺寸为 1024 × 768，实际返回 1152 × 864。[完整提示词与复现命令](skills/qikl-agnes-image/README_CN.md)
 
