@@ -2,105 +2,19 @@
 
 # qikl Skills Library
 
-> *「说一句话。Agent 自动选对 Skill。拿到能用的结果。」*
+支持 Codex、Claude Code 和 Cursor 的视觉创作 Skills。把一个主题变成线雕提示词，把一份清单排成终端海报。
 
-**面向日常场景的 Agent Skills 集合——覆盖视觉提示词、终端海报、点阵素材、视频与图像生成。**
+[线雕提示词](#qikl-dankoe-illustration--极密线雕提示词生成器) · [终端海报](#terminal-ansi-poster--终端风海报) · [点阵素材](#ansi-asset-forge--点阵素材) · [视频](#agnes-video--agnes-video-25-flash) · [图像](#agnes-image--agnes-image-25-flash) · [安装](#装上就能用)
 
-在 Cursor / Claude Code 里直接说话，Skill 会自动激活：帮你写出极密线雕 Midjourney 提示词、排版终端风海报、制作点阵素材，或通过 Agnes API 生成视频与图片。
-
-```
-# 安装单个 Skill（推荐）
-npx skills add qkl9527/qikl-skills --skill qikl-dankoe-illustration
-npx skills add qkl9527/qikl-skills --skill terminal-ansi-poster
-npx skills add qkl9527/qikl-skills --skill ansi-asset-forge
-npx skills add qkl9527/qikl-skills --skill agnes-video
-npx skills add qkl9527/qikl-skills --skill agnes-image
-
-# 或克隆整个仓库
-git clone git@github.com:qkl9527/qikl-skills.git
-```
-
-跨 agent 通用——Cursor、Claude Code、Codex 等支持 Skills 的运行时均可安装。
-
-[安装](#装上就能用) · [能做什么](#能做什么) · [Skills 目录](#skills-目录) · [仓库结构](#仓库结构) · [开发指南](#开发指南)
-
----
-
-## 装上就能用
-
-```bash
-# 按需安装（--skill 指定 skills/ 下的 Skill 名称）
-npx skills add qkl9527/qikl-skills --skill qikl-dankoe-illustration
-npx skills add qkl9527/qikl-skills --skill terminal-ansi-poster
-npx skills add qkl9527/qikl-skills --skill ansi-asset-forge
-npx skills add qkl9527/qikl-skills --skill agnes-video
-npx skills add qkl9527/qikl-skills --skill agnes-image
-```
-
-**agnes-video / agnes-image** 需要 Node.js 18+、`tsx` 和 API Key：
-
-```bash
-export AGNES_API_KEY="sk-xxxxxxxxxxxxxxxxxxxxxxxx"
-# 获取 Key：https://apihub.agnes-ai.com
-npm install -g tsx   # 运行 bundled scripts 所需
-```
-
-然后在 agent 里直接说话：
-
-```
-「帮我做一张极密线雕风格的 DanKoe 配图，主题是 AI 取代人类劳动」
-「把这份发布清单排成终端风竖版海报」
-「用琥珀色主题制作 SIGNAL 点阵标题」
-「把这张产品图做成 5 秒宣传短视频，720P，16:9」
-「用 Agnes 生成一张赛博朋克风格的猫咪插画，保存到 cat.png」
-```
-
-没有按钮、没有面板——Skill 读到意图就开工。
-
----
-
-## 能做什么
-
-
-| Skill                        | 交付物                         | 典型场景                               | 依赖                      |
-| ---------------------------- | --------------------------- | ---------------------------------- | ----------------------- |
-| **qikl-dankoe-illustration** | 中英文 Midjourney 提示词 · 分步交互引导 | 线雕 / 木刻 / Gustave Doré / DanKoe 配图 | 无                       |
-| **terminal-ansi-poster** | PNG、HTML、ANSI 文本 | 将流程或清单排成竖版海报 | Python 3、Pillow |
-| **ansi-asset-forge** | 点阵文字、字符画、主题色 | 终端封面素材、图片转字符画 | Python 3，转图需 Pillow |
-| **agnes-video**              | MP4 · 异步任务 + 轮询             | 文本提示词、首尾帧、图片与音频参考                    | `AGNES_API_KEY` · `tsx` |
-| **agnes-image**              | PNG / URL · 文生图 · 图生图       | 插画、概念图、社媒图、产品 mockup               | `AGNES_API_KEY` · `tsx` |
-
----
+![线雕提示词示例，黑白排线勾勒出黎明前的灯塔和海浪](skills/qikl-dankoe-illustration/examples/lighthouse.webp)![点阵素材示例，SIGNAL 半块与全块字形和琥珀主题色样](skills/ansi-asset-forge/examples/signal.png)
 
 ## Skills 目录
 
 ### qikl-dankoe-illustration · 极密线雕提示词生成器
 
-**原创 Skill** · 专门生成极端密度细线雕刻风格的 Midjourney 提示词。
+生成中英文 Midjourney 木刻提示词。通过对话确定主题、画面、情绪、题字和比例，再用黑白曲线排线描述明暗。
 
-19 世纪天文木刻蚀刻美学——纯黑墨白底、超高对比、密集平行波浪线与曲线排线，Gustave Doré 遇上外道艺术家的混合气质。
-
-**核心特性：**
-
-- 极端密度细线雕刻美学铁律（100% 遵守，除非用户明确要求换风格）
-- 理解 → 建议 → 确认 → 下一步的主动引导式交互
-- 主题 / 视觉元素 / 氛围 / 底部文字 / 技术参数 五步工作流
-- 中英文双语提示词输出
-
-**触发关键词：** `极密线雕` · `Gustave Doré 风格` · `木刻蚀刻` · `DanKoe配图` · `配图`
-
-**实测 · 黎明前的守塔人**
-
-输入指定守塔人、海浪、无题字和 3:2 横构图。Skill 产出中英文提示词，下图由 Agnes Image 2.5 Flash 按英文版生成。[查看本次双语提示词](skills/qikl-dankoe-illustration/README.md)
-
-![守塔人、灯塔与卷起的海浪，黑白线雕参考效果](skills/qikl-dankoe-illustration/examples/lighthouse.webp)
-
-示例对话
-
-```
-「帮我做一张 DanKoe 风格的配图，主题是孤独的知识工作者」
-「生成 Gustave Doré 风格的线雕插画提示词，画面要有图书馆和古书」
-```
+首屏的「黎明前的守塔人」由 Agnes Image 2.5 Flash 根据英文提示词渲染，比例为 3:2。[查看双语提示词与效果图](skills/qikl-dankoe-illustration/README.md)
 
 ---
 
@@ -108,15 +22,13 @@ npm install -g tsx   # 运行 bundled scripts 所需
 
 用仓库自带的 pstack 七步流程 JSON 生成 PNG、HTML 和 ANSI 三份产物。下面是脚本直接绘制的 853 × 1280 PNG，点击可看原图。[示例输入、渲染命令与布局检查](skills/terminal-ansi-poster/README.md)
 
-<a href="skills/terminal-ansi-poster/examples/pstack.png"><img src="skills/terminal-ansi-poster/examples/pstack.png" alt="pstack 七步工程流程终端海报" width="430"></a>
+![pstack 七步工程流程终端海报](skills/terminal-ansi-poster/examples/pstack.png)
 
 ---
 
 ### ansi-asset-forge · 点阵素材
 
-同一个 `SIGNAL` 标题，半块模式占 4 行，全块模式占 7 行。下图按原始字符输出排版，色样取自 `amber` 主题的 CSS 变量。[复现命令与可复制的素材](skills/ansi-asset-forge/README.md)
-
-![SIGNAL 的两种字符输出和 amber 主题色](skills/ansi-asset-forge/examples/signal.png)
+首屏的 `SIGNAL` 标题展示了两种字形。半块模式占 4 行，全块模式占 7 行，色样取自 `amber` 主题的 CSS 变量。[复现命令与可复制的素材](skills/ansi-asset-forge/README.md)
 
 ---
 
@@ -124,13 +36,11 @@ npm install -g tsx   # 运行 bundled scripts 所需
 
 **封装 Skill** · 通过 Agnes Video API 异步生成视频，任务创建 + 轮询分离。
 
-
-| 模式       | 说明              |
-| -------- | --------------- |
-| 文生视频 | 用文本提示词生成短片 |
-| 关键帧 | 让静态图片动起来，或控制视频的首帧和尾帧 |
-| 参考 | 使用图片或音频引导生成 |
-
+| 模式     | 说明                                     |
+| -------- | ---------------------------------------- |
+| 文生视频 | 用文本提示词生成短片                     |
+| 关键帧   | 让静态图片动起来，或控制视频的首帧和尾帧 |
+| 参考     | 使用图片或音频引导生成                   |
 
 ```bash
 # 1. 创建任务
@@ -175,16 +85,65 @@ tsx skills/agnes-image/scripts/image.tsx \
 
 ---
 
+## 装上就能用
+
+按需安装单个 Skill。终端海报渲染和图片转字符画需要 Python 3 与 Pillow。
+
+```bash
+# 按需安装（--skill 指定 skills/ 下的 Skill 名称）
+npx skills add qkl9527/qikl-skills --skill qikl-dankoe-illustration
+npx skills add qkl9527/qikl-skills --skill terminal-ansi-poster
+npx skills add qkl9527/qikl-skills --skill ansi-asset-forge
+npx skills add qkl9527/qikl-skills --skill agnes-video
+npx skills add qkl9527/qikl-skills --skill agnes-image
+```
+
+**agnes-video / agnes-image** 需要 Node.js 18+、`tsx` 和 API Key：
+
+```bash
+export AGNES_API_KEY="sk-xxxxxxxxxxxxxxxxxxxxxxxx"
+# 获取 Key：https://apihub.agnes-ai.com
+npm install -g tsx   # 运行 bundled scripts 所需
+```
+
+安装后，可以直接给 Agent 一个任务。
+
+```
+「帮我做一张极密线雕风格的 DanKoe 配图，主题是 AI 取代人类劳动」
+「把这份发布清单排成终端风竖版海报」
+「用琥珀色主题制作 SIGNAL 点阵标题」
+「把这张产品图做成 5 秒宣传短视频，720P，16:9」
+「用 Agnes 生成一张赛博朋克风格的猫咪插画，保存到 cat.png」
+```
+
+也可以克隆仓库，在 Agent 的设置中添加所需的 Skill 目录。
+
+```bash
+git clone https://github.com/qkl9527/qikl-skills
+```
+
+---
+
+## 能做什么
+
+| Skill                        | 交付物                                  | 典型场景                                 | 依赖                    |
+| ---------------------------- | --------------------------------------- | ---------------------------------------- | ----------------------- |
+| **qikl-dankoe-illustration** | 中英文 Midjourney 提示词 · 分步交互引导 | 线雕 / 木刻 / Gustave Doré / DanKoe 配图 | 无                      |
+| **terminal-ansi-poster**     | PNG、HTML、ANSI 文本                    | 将流程或清单排成竖版海报                 | Python 3、Pillow        |
+| **ansi-asset-forge**         | 点阵文字、字符画、主题色                | 终端封面素材、图片转字符画               | Python 3，转图需 Pillow |
+| **agnes-video**              | MP4 · 异步任务 + 轮询                   | 文本提示词、首尾帧、图片与音频参考       | `AGNES_API_KEY` · `tsx` |
+| **agnes-image**              | PNG / URL · 文生图 · 图生图             | 插画、概念图、社媒图、产品 mockup        | `AGNES_API_KEY` · `tsx` |
+
+---
+
 ## 项目理念
 
-
-| 原则          | 说明                                  |
-| ----------- | ----------------------------------- |
+| 原则            | 说明                                                     |
+| --------------- | -------------------------------------------------------- |
 | **实践优先**    | 每个 Skill 可直接安装使用，聚焦触发机制与 agent 交互效果 |
-| **场景驱动**    | 每个 Skill 对应真实使用场景，不是 demo 堆砌        |
-| **原创 + 封装** | 原创工作流 Skill 与第三方 API 封装 Skill 并存    |
-| **持续迭代**    | 根据使用反馈优化 SKILL.md 与 bundled scripts |
-
+| **场景驱动**    | 每个 Skill 对应真实使用场景，不是 demo 堆砌              |
+| **原创 + 封装** | 原创工作流 Skill 与第三方 API 封装 Skill 并存            |
+| **持续迭代**    | 根据使用反馈优化 SKILL.md 与 bundled scripts             |
 
 **Skill 分层：**
 
@@ -251,7 +210,6 @@ qikl-skills/
 name: your-skill-name
 description: 一句话说明 + 触发关键词（agent 靠这段决定是否激活）
 ---
-
 # 标题
 
 ## 核心规则 / 工作流程
@@ -270,7 +228,7 @@ git clone git@github.com:qkl9527/qikl-skills.git
 
 ## 注意事项
 
-- **API Key**：`agnes-`* Skills 需要有效的 `AGNES_API_KEY`，请勿提交到仓库
+- **API Key**：`agnes-`\* Skills 需要有效的 `AGNES_API_KEY`，请勿提交到仓库
 - **私有文档**：本地 `md/private/` 存放系统提示词等私有内容，已 gitignore
 - **第三方 Skill**：`agnes-image` / `agnes-video` 基于 [Agnes AI](https://apihub.agnes-ai.com) API，版权归原服务方
 
@@ -278,13 +236,11 @@ git clone git@github.com:qkl9527/qikl-skills.git
 
 ## 更新日志
 
-
-| 日期         | 变更                                                                                |
-| ---------- | --------------------------------------------------------------------------------- |
+| 日期       | 变更                                                                       |
+| ---------- | -------------------------------------------------------------------------- |
 | 2026-06-10 | README 重构 版式 · 新增 README_EN.md · 补全 agnes-image / agnes-video 文档 |
-| 2026-01-23 | 初始项目 · 添加 `qikl-dankoe-illustration`                                              |
-| —          | 添加 `agnes-image` · `agnes-video` Skills                                           |
-
+| 2026-01-23 | 初始项目 · 添加 `qikl-dankoe-illustration`                                 |
+| —          | 添加 `agnes-image` · `agnes-video` Skills                                  |
 
 ---
 
@@ -297,13 +253,10 @@ git clone git@github.com:qkl9527/qikl-skills.git
 
 ## 作者 · qikl
 
-
 |        |                                                               |
 | ------ | ------------------------------------------------------------- |
 | GitHub | [qkl9527/qikl-skills](https://github.com/qkl9527/qikl-skills) |
 
-
 ---
 
 > 💡 这是一个持续更新的 Skills 集合。有新场景、新 Skill 想法？欢迎 Issue 或 PR。
-
